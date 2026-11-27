@@ -23,6 +23,8 @@ export default async function SettingsPage({
     typeof rawParams.error === "string" ? rawParams.error : null;
   const redirectUriParam =
     typeof rawParams.redirect_uri === "string" ? rawParams.redirect_uri : null;
+  const errorDetailParam =
+    typeof rawParams.error_detail === "string" ? rawParams.error_detail : null;
 
   // Safely retrieve tenant with fallback
   let tenant: any = null;
@@ -123,6 +125,7 @@ export default async function SettingsPage({
         googleConnected,
         accountEmail,
         error: errorParam,
+        errorDetail: errorDetailParam,
         redirectUri: redirectUriParam,
       }}
     />

@@ -11,11 +11,13 @@ const GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke";
 const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo";
 const GOOGLE_ACCOUNTS_URL = "https://mybusinessaccountmanagement.googleapis.com/v1/accounts";
 
+export const GOOGLE_BUSINESS_SCOPE = "https://www.googleapis.com/auth/business.manage";
+
 export const GOOGLE_SCOPES = [
   "openid",
   "email",
   "profile",
-  "https://www.googleapis.com/auth/business.manage",
+  GOOGLE_BUSINESS_SCOPE,
 ].join(" ");
 
 /**

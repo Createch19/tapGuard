@@ -4,11 +4,12 @@ import {
   verifyOAuthState,
   exchangeCodeForTokens,
   fetchGoogleUserInfo,
-  fetchGoogleBusinessAccounts,
+  fetchGoogleBusinessAccountsDetailed,
   fetchGoogleLocations,
   getGoogleOAuthRedirectUri,
   syncGoogleBusinessData,
   GOOGLE_SCOPES,
+  GOOGLE_BUSINESS_SCOPE,
   getAppBaseUrl,
 } from "@/lib/google-sync";
 import { seedInitialGoogleProfile, seedLocationStarterData } from "@/lib/google-business";
@@ -122,12 +123,38 @@ export async function GET(request: NextRequest) {
     const redirectUri = getGoogleOAuthRedirectUri(request);
     const tokens = await exchangeCodeForTokens(code, redirectUri, tenantId);
 
+    // Google's consent screen lets the user untick individual permissions. If the
+    // Business Profile permission was not granted, every Business API call fails with
+    // "insufficient authentication scopes" — so refuse the connection instead of saving it.
+    const grantedScopes = (tokens.scope || "").split(/\s+/);
+    if (!grantedScopes.includes(GOOGLE_BUSINESS_SCOPE)) {
+      console.warn("Google OAuth: business.manage scope not granted. Granted:", tokens.scope);
+      settingsUrl.searchParams.set("error", "missing_business_scope");
+      return NextResponse.redirect(settingsUrl.toString());
+    }
+
     // Fetch live user profile info from Google
     const userInfo = await fetchGoogleUserInfo(tokens.access_token);
     const connectedEmail = userInfo.email;
 
-    // Discover Google Business Accounts from live GBP API
-    const accounts = await fetchGoogleBusinessAccounts(tokens.access_token);
+    // Discover Google Business Accounts from live GBP API. Do not save a connection
+    // built from placeholder data when Google returns an error or no accounts.
+    const accountsRes = await fetchGoogleBusinessAccountsDetailed(tokens.access_token);
+    if (!accountsRes.success) {
+      console.warn(
+        `Google OAuth: Business accounts lookup failed (HTTP ${accountsRes.httpStatus}):`,
+        accountsRes.errorMessage
+      );
+      settingsUrl.searchParams.set("error", "google_business_api_error");
+      settingsUrl.searchParams.set("error_detail", `HTTP ${accountsRes.httpStatus}: ${accountsRes.errorMessage}`);
+      return NextResponse.redirect(settingsUrl.toString());
+    }
+    const accounts = accountsRes.data || [];
+    if (accounts.length === 0) {
+      settingsUrl.searchParams.set("error", "no_business_accounts");
+      settingsUrl.searchParams.set("account_email", connectedEmail);
+      return NextResponse.redirect(settingsUrl.toString());
+    }
     const primaryAccount = accounts[0];
     const googleAccountId = primaryAccount?.name || `accounts/${userInfo.sub}`;
     const accountName = primaryAccount?.accountName || userInfo.name || tenant.name;

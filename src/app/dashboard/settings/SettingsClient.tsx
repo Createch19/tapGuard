@@ -69,14 +69,42 @@ interface SettingsClientProps {
     googleConnected?: boolean;
     accountEmail?: string | null;
     error?: string | null;
+    errorDetail?: string | null;
     redirectUri?: string | null;
   };
+}
+
+// Friendly explanations for error codes returned by /api/auth/google/callback
+function describeGoogleConnectError(code: string, detail: string | null, email: string | null): string {
+  switch (code) {
+    case "missing_business_scope":
+      return (
+        "Google did not grant permission to manage your Business Profile.\n\n" +
+        "Click Connect again and, on Google's permission screen, tick the box to " +
+        "\"See, edit, create, and delete your Google business listings\" before continuing."
+      );
+    case "no_business_accounts":
+      return (
+        `No Google Business Profile was found for ${email || "that Google account"}.\n\n` +
+        "Sign in with the Google account that owns or manages the business listing, then try again."
+      );
+    case "google_business_api_error":
+      return (
+        "Google rejected the Business Profile request, so the connection was not saved." +
+        (detail ? `\n\nDetails: ${detail}` : "")
+      );
+    case "access_denied":
+      return "Google sign-in was cancelled, so nothing was connected.";
+    default:
+      return `Google Connection Notice: ${code}`;
+  }
 }
 
 export default function SettingsClient({ tenant, initialQuery }: SettingsClientProps) {
   const queryGoogleConnected = initialQuery?.googleConnected || false;
   const queryAccountEmail = initialQuery?.accountEmail || null;
   const queryError = initialQuery?.error || null;
+  const queryErrorDetail = initialQuery?.errorDetail || null;
   const queryRedirectUri = initialQuery?.redirectUri || null;
 
   const [googleReviewUrl, setGoogleReviewUrl] = useState(
@@ -207,9 +235,9 @@ export default function SettingsClient({ tenant, initialQuery }: SettingsClientP
     } else if (queryError === "google_credentials_missing") {
       setStatusMessage("Google Cloud OAuth credentials not configured on server.");
     } else if (queryError) {
-      alert(`Google Connection Notice: ${queryError}`);
+      alert(describeGoogleConnectError(queryError, queryErrorDetail, queryAccountEmail));
     }
-  }, [queryGoogleConnected, queryAccountEmail, queryError]);
+  }, [queryGoogleConnected, queryAccountEmail, queryError, queryErrorDetail]);
 
   const handleSyncGoogle = async () => {
     setIsSyncingGoogle(true);
