@@ -547,6 +547,10 @@ model GoogleLocation {
   performanceDaily   GooglePerformanceDaily[]
   auditScores        ProfileAuditScore[]
   autoPostSetting    GoogleAutoPostSetting?
+  trackedKeywords    TrackedKeyword[]
+  competitorSnapshots CompetitorSnapshot[]
+  /// Search phrase used to find competitors (defaults to the primary category).
+  competitorQuery    String?                  @map("competitor_query")
 
   @@map("google_locations")
 }
@@ -768,4 +772,68 @@ model SystemSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("system_settings")
+}
+
+// ─── Keyword Rank Tracking (Google Places API) ───────────
+
+model TrackedKeyword {
+  id          String             @id @default(uuid()) @db.Uuid
+  tenantId    String             @map("tenant_id") @db.Uuid
+  locationId  String             @map("location_id") @db.Uuid
+  keyword     String
+  createdAt   DateTime           @default(now()) @map("created_at")
+  lastCheckedAt DateTime?        @map("last_checked_at")
+
+  location    GoogleLocation     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  checks      KeywordRankCheck[]
+
+  @@unique([locationId, keyword])
+  @@index([lastCheckedAt])
+  @@map("tracked_keywords")
+}
+
+model KeywordRankCheck {
+  id           String         @id @default(uuid()) @db.Uuid
+  keywordId    String         @map("keyword_id") @db.Uuid
+  /// 1-based position among Google's results near the business; null = not in the top results.
+  position     Int?
+  resultsCount Int            @default(0) @map("results_count")
+  /// Place IDs of the top 3 results, to show who is ahead.
+  topPlaceIds  String[]       @default([]) @map("top_place_ids")
+  checkedAt    DateTime       @default(now()) @map("checked_at")
+
+  keyword      TrackedKeyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+
+  @@index([keywordId, checkedAt])
+  @@map("keyword_rank_checks")
+}
+
+// ─── Real Nearby Competitors (Google Places API) ─────────
+
+model CompetitorSnapshot {
+  id              String         @id @default(uuid()) @db.Uuid
+  tenantId        String         @map("tenant_id") @db.Uuid
+  locationId      String         @map("location_id") @db.Uuid
+  query           String
+  radiusKm        Float          @default(5) @map("radius_km")
+  /// [{ placeId, name, rating, reviewCount, distanceKm, mapsUrl, isSelf }]
+  competitorsJson Json           @map("competitors_json")
+  fetchedAt       DateTime       @default(now()) @map("fetched_at")
+
+  location        GoogleLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([locationId, fetchedAt])
+  @@map("competitor_snapshots")
+}
+
+/// Monthly count of Google Places API calls by billing tier, so paid calls stay inside the free allowance.
+model PlacesApiUsage {
+  id        String   @id @default(uuid()) @db.Uuid
+  month     String   /// YYYY-MM
+  tier      String   /// IDS_ONLY (free) or ENTERPRISE (paid after the free allowance)
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([month, tier])
+  @@map("places_api_usage")
 }

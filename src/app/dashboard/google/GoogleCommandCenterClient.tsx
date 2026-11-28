@@ -57,7 +57,7 @@ import {
 import { GoogleHubData } from "@/lib/google-business";
 import ProfileAuditView from "@/components/dashboard/google/ProfileAuditView";
 import ProfileEditorView from "@/components/dashboard/google/ProfileEditorView";
-import CompetitorRadarView from "@/components/dashboard/google/CompetitorRadarView";
+import RankingsView from "@/components/dashboard/google/RankingsView";
 import SocialCalendarView from "@/components/dashboard/google/SocialCalendarView";
 import { formatDate, formatTime, formatNumber } from "@/lib/format-date";
 
@@ -1389,7 +1389,7 @@ export default function GoogleCommandCenterClient({
           { id: "audit", label: "Profile Audit", icon: ShieldCheck },
           { id: "editor", label: "Profile Editor", icon: Sliders },
           { id: "reviews", label: "Reviews & AI Replies", icon: Star, badge: unrepliedReviewsCount },
-          { id: "competitors", label: "Competitor Radar", icon: Swords },
+          { id: "competitors", label: "Rankings & Competitors", icon: Swords },
           { id: "qa", label: "Maps Q&A", icon: HelpCircle, badge: unansweredQACount },
           { id: "menu", label: "Live Menu & Stock", icon: UtensilsCrossed },
           { id: "hours", label: "Store Hours", icon: Clock },
@@ -1643,14 +1643,8 @@ export default function GoogleCommandCenterClient({
             </div>
           )}
 
-          {/* TAB: COMPETITOR RADAR */}
-          {activeTab === "competitors" && (
-            <CompetitorRadarView
-              locationId={activeLocation?.id}
-              tenantName={tenant.name}
-              businessType={activeLocation?.primaryCategory || tenant.businessType || "Business"}
-            />
-          )}
+          {/* TAB: RANKINGS & REAL COMPETITORS */}
+          {activeTab === "competitors" && <RankingsView />}
 
           {/* TAB 2: MAPS Q&A */}
           {activeTab === "qa" && (

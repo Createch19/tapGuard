@@ -195,6 +195,60 @@ export async function runCompleteMigration(): Promise<{ success: boolean; logs: 
       );
       CREATE UNIQUE INDEX IF NOT EXISTS "google_auto_post_settings_location_id_key" ON "google_auto_post_settings"("location_id");
       CREATE INDEX IF NOT EXISTS "google_auto_post_settings_enabled_idx" ON "google_auto_post_settings"("enabled");
+
+      ALTER TABLE IF EXISTS google_locations
+        ADD COLUMN IF NOT EXISTS competitor_query TEXT;
+
+      CREATE TABLE IF NOT EXISTS "tracked_keywords" (
+        "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+        "tenant_id" UUID NOT NULL,
+        "location_id" UUID NOT NULL,
+        "keyword" TEXT NOT NULL,
+        "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "last_checked_at" TIMESTAMP(3),
+        CONSTRAINT "tracked_keywords_pkey" PRIMARY KEY ("id"),
+        CONSTRAINT "tracked_keywords_location_id_fkey" FOREIGN KEY ("location_id")
+          REFERENCES "google_locations"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS "tracked_keywords_location_id_keyword_key" ON "tracked_keywords"("location_id", "keyword");
+      CREATE INDEX IF NOT EXISTS "tracked_keywords_last_checked_at_idx" ON "tracked_keywords"("last_checked_at");
+
+      CREATE TABLE IF NOT EXISTS "keyword_rank_checks" (
+        "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+        "keyword_id" UUID NOT NULL,
+        "position" INTEGER,
+        "results_count" INTEGER NOT NULL DEFAULT 0,
+        "top_place_ids" TEXT[] DEFAULT ARRAY[]::TEXT[],
+        "checked_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "keyword_rank_checks_pkey" PRIMARY KEY ("id"),
+        CONSTRAINT "keyword_rank_checks_keyword_id_fkey" FOREIGN KEY ("keyword_id")
+          REFERENCES "tracked_keywords"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+      CREATE INDEX IF NOT EXISTS "keyword_rank_checks_keyword_id_checked_at_idx" ON "keyword_rank_checks"("keyword_id", "checked_at");
+
+      CREATE TABLE IF NOT EXISTS "competitor_snapshots" (
+        "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+        "tenant_id" UUID NOT NULL,
+        "location_id" UUID NOT NULL,
+        "query" TEXT NOT NULL,
+        "radius_km" DOUBLE PRECISION NOT NULL DEFAULT 5,
+        "competitors_json" JSONB NOT NULL,
+        "fetched_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "competitor_snapshots_pkey" PRIMARY KEY ("id"),
+        CONSTRAINT "competitor_snapshots_location_id_fkey" FOREIGN KEY ("location_id")
+          REFERENCES "google_locations"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+      CREATE INDEX IF NOT EXISTS "competitor_snapshots_location_id_fetched_at_idx" ON "competitor_snapshots"("location_id", "fetched_at");
+
+      CREATE TABLE IF NOT EXISTS "places_api_usage" (
+        "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+        "month" TEXT NOT NULL,
+        "tier" TEXT NOT NULL,
+        "count" INTEGER NOT NULL DEFAULT 0,
+        "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "places_api_usage_pkey" PRIMARY KEY ("id")
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS "places_api_usage_month_tier_key" ON "places_api_usage"("month", "tier");
     `);
     log("✅ Checked and created required columns on tenants, cards, plan_configs, and audit scores.");
 
