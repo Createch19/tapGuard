@@ -269,9 +269,13 @@ export default function GoogleCommandCenterClient({
   };
 
   // Publish Reply to Google
-  const handlePublishReply = async (reviewId: string) => {
-    const text = replyDrafts[reviewId];
-    if (!text || !text.trim()) return;
+  // `shownText` is what the box displays: a draft from this visit, or the one saved earlier.
+  const handlePublishReply = async (reviewId: string, shownText?: string) => {
+    const text = replyDrafts[reviewId] ?? shownText;
+    if (!text || !text.trim()) {
+      showToast("Write a reply first.");
+      return;
+    }
 
     setPublishingReplyId(reviewId);
     try {
@@ -329,9 +333,12 @@ export default function GoogleCommandCenterClient({
   };
 
   // Publish Answer to Google Q&A
-  const handlePublishQA = async (questionId: string) => {
-    const text = qaDrafts[questionId];
-    if (!text || !text.trim()) return;
+  const handlePublishQA = async (questionId: string, shownText?: string) => {
+    const text = qaDrafts[questionId] ?? shownText;
+    if (!text || !text.trim()) {
+      showToast("Write an answer first.");
+      return;
+    }
 
     setPublishingQAId(questionId);
     try {
@@ -1625,7 +1632,7 @@ export default function GoogleCommandCenterClient({
                                 Voice: <strong>{replyTone}</strong> · Grounded in store knowledge
                               </span>
                               <button
-                                onClick={() => handlePublishReply(rev.id)}
+                                onClick={() => handlePublishReply(rev.id, draftText)}
                                 disabled={isPublishing || !draftText.trim()}
                                 className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                               >
@@ -1771,7 +1778,7 @@ export default function GoogleCommandCenterClient({
                                 Grounded in FAQs, menu items, and opening hours
                               </span>
                               <button
-                                onClick={() => handlePublishQA(q.id)}
+                                onClick={() => handlePublishQA(q.id, draftAnswer)}
                                 disabled={isPublishing || !draftAnswer.trim()}
                                 className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                               >

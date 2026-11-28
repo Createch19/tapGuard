@@ -174,9 +174,13 @@ export default function ReviewInboxClient({
   };
 
   // Publish Reply to Google Maps
-  const handlePublishReply = async (reviewId: string) => {
-    const text = drafts[reviewId];
-    if (!text || !text.trim()) return;
+  // `shownText` is what the box displays: a draft from this visit, or the one saved earlier.
+  const handlePublishReply = async (reviewId: string, shownText?: string) => {
+    const text = drafts[reviewId] ?? shownText;
+    if (!text || !text.trim()) {
+      showToast("Write a reply first.");
+      return;
+    }
 
     setPublishingId(reviewId);
     try {
@@ -655,7 +659,7 @@ export default function ReviewInboxClient({
 
                           <button
                             type="button"
-                            onClick={() => handlePublishReply(rev.id)}
+                            onClick={() => handlePublishReply(rev.id, draftText)}
                             disabled={isPublishing || !draftText.trim()}
                             className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
