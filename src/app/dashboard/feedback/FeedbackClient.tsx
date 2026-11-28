@@ -17,6 +17,7 @@ import {
   SlidersHorizontal,
   ArrowUpDown,
 } from "lucide-react";
+import { formatDate, formatTime } from "@/lib/format-date";
 
 interface FeedbackItem {
   id: string;
@@ -458,11 +459,8 @@ export default function FeedbackClient({
 
                     <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
                       <span>
-                        {new Date(fb.createdAt).toLocaleDateString()} at{" "}
-                        {new Date(fb.createdAt).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {formatDate(fb.createdAt)} at{" "}
+                        {formatTime(fb.createdAt)}
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1 text-slate-500 font-medium">

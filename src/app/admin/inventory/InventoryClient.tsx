@@ -11,6 +11,7 @@ import {
   PackageCheck,
   PackageOpen,
 } from "lucide-react";
+import { formatDate } from "@/lib/format-date";
 
 interface InventoryCardItem {
   id: string;
@@ -59,9 +60,7 @@ export default function InventoryClient({
         (c) =>
           `"${c.shortCode}","${baseUrl}/tap/${c.urlSlug}","${c.status}","${
             c.tenantName || "Unassigned"
-          }","${c.batchName || "N/A"}","${new Date(
-            c.createdAt
-          ).toLocaleDateString()}"`
+          }","${c.batchName || "N/A"}","${formatDate(c.createdAt)}"`
       )
       .join("\n");
 

@@ -16,6 +16,7 @@ import {
   Sparkles,
   MapPin,
 } from "lucide-react";
+import { formatDate } from "@/lib/format-date";
 
 interface PlanConfigItem {
   id: string;
@@ -167,7 +168,7 @@ export default function SubscriptionClient({
                 {subscription?.billingCycle === "LIFETIME"
                   ? "Lifetime license"
                   : subscription?.currentPeriodEnd
-                  ? `Renews ${new Date(subscription.currentPeriodEnd).toLocaleDateString()}`
+                  ? `Renews ${formatDate(subscription.currentPeriodEnd)}`
                   : "Active billing period"}
               </span>
             </div>

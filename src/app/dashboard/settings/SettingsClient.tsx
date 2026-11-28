@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDateTime } from "@/lib/format-date";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -77,6 +78,8 @@ interface SettingsClientProps {
 // Friendly explanations for error codes returned by /api/auth/google/callback
 function describeGoogleConnectError(code: string, detail: string | null, email: string | null): string {
   switch (code) {
+    case "sandbox_disabled":
+      return "Sample (sandbox) Google data is turned off on this server. Connect your real Google Business account instead.";
     case "missing_business_scope":
       return (
         "Google did not grant permission to manage your Business Profile.\n\n" +
@@ -515,7 +518,7 @@ export default function SettingsClient({ tenant, initialQuery }: SettingsClientP
                   </p>
                   {lastSyncedAt && (
                     <p className="text-[11px] text-slate-400">
-                      Last synchronized: {new Date(lastSyncedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                      Last synchronized: {formatDateTime(lastSyncedAt)}
                     </p>
                   )}
                 </div>

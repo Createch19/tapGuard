@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CreditCard, Search, TrendingUp, Sparkles } from "lucide-react";
+import { formatDate, formatNumber } from "@/lib/format-date";
 
 interface SubscriptionItem {
   id: string;
@@ -67,7 +68,7 @@ export default function SubscriptionsClient({
             </div>
           </div>
           <div className="text-3xl font-black text-slate-900 mb-0.5">
-            ₹{mrr.toLocaleString()}
+            ₹{formatNumber(mrr)}
           </div>
           <div className="text-xs text-slate-400">Monthly recurring income</div>
         </div>
@@ -82,7 +83,7 @@ export default function SubscriptionsClient({
             </div>
           </div>
           <div className="text-3xl font-black text-slate-900 mb-0.5">
-            ₹{lifetimeRev.toLocaleString()}
+            ₹{formatNumber(lifetimeRev)}
           </div>
           <div className="text-xs text-slate-400">One-time basic lifetime plans</div>
         </div>
@@ -164,7 +165,7 @@ export default function SubscriptionsClient({
                   </td>
 
                   <td className="py-4 px-4 font-bold text-slate-900 text-sm">
-                    ₹{sub.pricePaid.toLocaleString()}
+                    ₹{formatNumber(sub.pricePaid)}
                   </td>
 
                   <td className="py-4 px-4">
@@ -177,13 +178,13 @@ export default function SubscriptionsClient({
                     {sub.billingCycle === "LIFETIME"
                       ? "Never (Lifetime)"
                       : sub.currentPeriodEnd
-                      ? new Date(sub.currentPeriodEnd).toLocaleDateString()
+                      ? formatDate(sub.currentPeriodEnd)
                       : "Ongoing"}
                   </td>
 
                   <td className="py-4 px-5 text-right">
                     <span className="text-[11px] text-slate-400">
-                      {new Date(sub.createdAt).toLocaleDateString()}
+                      {formatDate(sub.createdAt)}
                     </span>
                   </td>
                 </tr>

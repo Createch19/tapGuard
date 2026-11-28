@@ -6,13 +6,14 @@ import {
   getGoogleOAuthCredentials,
   getAppBaseUrl,
 } from "@/lib/google-sync";
+import { isGoogleSandboxAllowed } from "@/lib/google-sandbox";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const baseUrl = getAppBaseUrl(request);
   try {
-    const { tenantId, user } = await requireTenantUser();
+    const { tenantId } = await requireTenantUser();
     const searchParams = request.nextUrl.searchParams;
     const forceSandbox = searchParams.get("sandbox") === "true";
 
@@ -21,10 +22,14 @@ export async function GET(request: NextRequest) {
 
     // Sandbox simulation mode is ONLY executed if explicitly requested via query parameter
     if (forceSandbox) {
+      if (!isGoogleSandboxAllowed()) {
+        const settingsUrl = new URL("/dashboard/settings", baseUrl);
+        settingsUrl.searchParams.set("error", "sandbox_disabled");
+        return NextResponse.redirect(settingsUrl.toString());
+      }
+      // The callback reads the tenant from the session; nothing identifying goes in the URL.
       const callbackUrl = new URL("/api/auth/google/callback", baseUrl);
       callbackUrl.searchParams.set("mode", "sandbox");
-      callbackUrl.searchParams.set("tenantId", tenantId);
-      callbackUrl.searchParams.set("email", user.email || "owner@business.com");
       return NextResponse.redirect(callbackUrl.toString());
     }
 

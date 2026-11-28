@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
+import { formatDate, formatTime } from "@/lib/format-date";
 
 export const dynamic = "force-dynamic";
 import {
@@ -300,7 +301,7 @@ export default async function DashboardOverviewPage() {
 
                     <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
                       <span className="text-slate-400">
-                        {new Date(rev.reviewCreatedAt).toLocaleDateString()}
+                        {formatDate(rev.reviewCreatedAt)}
                       </span>
                       {rev.replyComment ? (
                         <span className="text-emerald-700 font-bold flex items-center gap-1">
@@ -537,11 +538,8 @@ export default async function DashboardOverviewPage() {
                           {event.card.label || `Card ${event.card.shortCode}`}
                         </div>
                         <div className="text-[11px] text-slate-400">
-                          {new Date(event.createdAt).toLocaleDateString()} at{" "}
-                          {new Date(event.createdAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {formatDate(event.createdAt)} at{" "}
+                          {formatTime(event.createdAt)}
                         </div>
                       </div>
                     </div>

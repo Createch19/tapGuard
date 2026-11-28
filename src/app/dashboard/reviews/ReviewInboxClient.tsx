@@ -18,6 +18,7 @@ import {
   Calendar,
   X,
 } from "lucide-react";
+import { formatDate } from "@/lib/format-date";
 
 export interface ReviewItem {
   id: string;
@@ -544,11 +545,7 @@ export default function ReviewInboxClient({
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-400">
-                        {new Date(rev.reviewCreatedAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
+                        {formatDate(rev.reviewCreatedAt)}
                       </p>
                     </div>
                   </div>
@@ -596,7 +593,7 @@ export default function ReviewInboxClient({
                       </span>
                       {rev.replyUpdatedAt && (
                         <span className="text-emerald-700/80">
-                          {new Date(rev.replyUpdatedAt).toLocaleDateString()}
+                          {formatDate(rev.replyUpdatedAt)}
                         </span>
                       )}
                     </div>

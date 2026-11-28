@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { formatDate, formatNumber } from "@/lib/format-date";
 
 export const dynamic = "force-dynamic";
 import {
@@ -132,10 +133,10 @@ export default async function AdminOverviewPage() {
             </div>
           </div>
           <div className="text-3xl font-black text-slate-900 mb-1">
-            ₹{mrr.toLocaleString()}
+            ₹{formatNumber(mrr)}
           </div>
           <div className="text-[11px] text-slate-500">
-            + ₹{lifetimeRev.toLocaleString()} lifetime collections
+            + ₹{formatNumber(lifetimeRev)} lifetime collections
           </div>
         </div>
 
@@ -264,7 +265,7 @@ export default async function AdminOverviewPage() {
                     {log.action.replace(/_/g, " ")}
                   </span>
                   <span className="text-slate-400">
-                    {new Date(log.createdAt).toLocaleDateString()}
+                    {formatDate(log.createdAt)}
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 truncate">

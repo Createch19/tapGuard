@@ -11,6 +11,7 @@ import {
   X,
   Filter,
 } from "lucide-react";
+import { formatDate } from "@/lib/format-date";
 
 interface UserItem {
   id: string;
@@ -310,7 +311,7 @@ export default function UsersClient({
                     </td>
 
                     <td className="py-4 px-4 text-center text-slate-400">
-                      {new Date(u.createdAt).toLocaleDateString()}
+                      {formatDate(u.createdAt)}
                     </td>
 
                     <td className="py-4 px-5 text-right">

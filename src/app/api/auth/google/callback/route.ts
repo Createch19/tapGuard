@@ -13,6 +13,8 @@ import {
   getAppBaseUrl,
 } from "@/lib/google-sync";
 import { seedInitialGoogleProfile, seedLocationStarterData } from "@/lib/google-business";
+import { requireTenantUser } from "@/lib/auth-utils";
+import { isGoogleSandboxAllowed } from "@/lib/google-sandbox";
 
 export const dynamic = "force-dynamic";
 
@@ -35,13 +37,15 @@ export async function GET(request: NextRequest) {
 
   // --- 1. Sandbox Authorization Flow (only used when explicitly opted into ?mode=sandbox) ---
   if (mode === "sandbox") {
-    const tenantId = searchParams.get("tenantId");
-    const email = searchParams.get("email") || "owner@business.com";
-
-    if (!tenantId) {
-      settingsUrl.searchParams.set("error", "missing_tenant_id");
+    // Sandbox fills the account with sample data, so it is off in production unless explicitly allowed,
+    // and it only ever applies to the signed-in user's own business. The tenant and email come from the
+    // session, never from the URL, so nobody can attach a fake connection to someone else's business.
+    if (!isGoogleSandboxAllowed()) {
+      settingsUrl.searchParams.set("error", "sandbox_disabled");
       return NextResponse.redirect(settingsUrl.toString());
     }
+    const { tenantId, user } = await requireTenantUser();
+    const email = user.email || "owner@business.com";
 
     try {
       const tenant = await prisma.tenant.findUnique({
