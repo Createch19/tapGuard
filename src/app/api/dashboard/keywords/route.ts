@@ -87,7 +87,14 @@ export async function PUT(request: NextRequest) {
       keywords = [],
       customSentences = [],
       tone = "CASUAL",
+      businessDescription,
     } = body;
+
+    // Optional free text that grounds AI review drafts; undefined leaves the saved value unchanged.
+    const cleanedDescription =
+      typeof businessDescription === "string"
+        ? businessDescription.replace(/\s+/g, " ").trim().slice(0, 600) || null
+        : undefined;
 
     const planConfig = await prisma.planConfig.findUnique({
       where: { plan: tenant.plan },
@@ -128,6 +135,7 @@ export async function PUT(request: NextRequest) {
         keywords: cleanedKeywords,
         customSentences: cleanedCustomSentences,
         tone: validTone,
+        ...(cleanedDescription !== undefined ? { businessDescription: cleanedDescription } : {}),
       },
       create: {
         tenantId,
@@ -137,6 +145,7 @@ export async function PUT(request: NextRequest) {
         keywords: cleanedKeywords,
         customSentences: cleanedCustomSentences,
         tone: validTone,
+        ...(cleanedDescription !== undefined ? { businessDescription: cleanedDescription } : {}),
       },
     });
 

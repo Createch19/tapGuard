@@ -451,6 +451,8 @@ model TenantReviewKeyword {
   enabledLanguages String[]    @default(["EN", "TANGLISH", "TA"]) @map("enabled_languages")
   keywords         String[]    @default([])
   customSentences  String[]    @default([])
+  // Free-text description used to ground AI review drafts (what the business sells / does)
+  businessDescription String?  @map("business_description") @db.Text
   tone             KeywordTone @default(CASUAL)
   lastServedIndex  Int         @default(0) @map("last_served_index")
   createdAt        DateTime    @default(now()) @map("created_at")

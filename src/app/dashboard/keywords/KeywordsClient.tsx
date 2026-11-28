@@ -26,11 +26,8 @@ import {
   Edit3,
   Compass,
 } from "lucide-react";
-import {
-  SUPPORTED_LANGUAGES,
-  SupportedLanguage,
-  generateMultiLanguageSentenceBundle,
-} from "@/lib/sentence-generator";
+import { SUPPORTED_LANGUAGES, SupportedLanguage } from "@/lib/sentence-generator";
+import { MAX_PICKED_ASPECTS, MAX_REVIEW_ASPECTS, getReviewAspects } from "@/lib/review-aspects";
 
 export interface LocationSuggestionItem {
   keyword: string;
@@ -58,7 +55,7 @@ interface KeywordsClientProps {
     customSentences: string[];
     tone: "CASUAL" | "ENTHUSIASTIC" | "SHORT" | "DETAILED";
     presets: string[];
-    initialBundle: Record<string, string[]>;
+    businessDescription: string;
     detectedLocation?: string | null;
   };
 }
@@ -71,22 +68,22 @@ const TONE_OPTIONS: {
   {
     value: "CASUAL",
     label: "Casual & Authentic",
-    desc: "Natural everyday review tone that sounds real",
+    desc: "Two or three natural, everyday sentences",
   },
   {
     value: "ENTHUSIASTIC",
     label: "Enthusiastic & Hype",
-    desc: "Excited 5-star praise with strong recommendations",
+    desc: "Warm and happy, without sounding like an advert",
   },
   {
     value: "SHORT",
     label: "Short & Punchy",
-    desc: "1-2 snappy sentences perfect for quick mobile reading",
+    desc: "One or two short sentences",
   },
   {
     value: "DETAILED",
     label: "Detailed Experience",
-    desc: "Mentions keyword, staff hospitality, and atmosphere",
+    desc: "Three or four sentences about the picked points",
   },
 ];
 
@@ -103,31 +100,24 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
   const [tone, setTone] = useState<"CASUAL" | "ENTHUSIASTIC" | "SHORT" | "DETAILED">(
     initialConfig.tone
   );
-  const [customSentences, setCustomSentences] = useState<string[]>(
-    initialConfig.customSentences
-  );
-  const [customInput, setCustomInput] = useState("");
+  // Saved for backwards compatibility; customers no longer see these sentences.
+  const [customSentences] = useState<string[]>(initialConfig.customSentences);
+  const [businessDescription, setBusinessDescription] = useState(initialConfig.businessDescription);
 
-  // Live Simulator state
+  // Live customer preview state
   const [simLanguage, setSimLanguage] = useState<SupportedLanguage>(
     initialConfig.primaryLanguage
   );
-  const [simIndex, setSimIndex] = useState(0);
-  const [bundle, setBundle] = useState<Record<string, string[]>>(
-    initialConfig.initialBundle
-  );
-  const [copiedToast, setCopiedToast] = useState(false);
+  const [simPicks, setSimPicks] = useState<string[]>([]);
+  const [simDraft, setSimDraft] = useState("");
+  const [simDraftSource, setSimDraftSource] = useState<"ai" | "basic" | "">("");
+  const [isSimDrafting, setIsSimDrafting] = useState(false);
+  const [simCopied, setSimCopied] = useState(false);
 
   // Status & loading
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [isAiGenerating, setIsAiGenerating] = useState(false);
-  const [aiGenLanguage, setAiGenLanguage] = useState<SupportedLanguage>(
-    initialConfig.primaryLanguage
-  );
-  const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
-  const [aiSuccessMessage, setAiSuccessMessage] = useState("");
 
   // AI Location & City Trending Keywords state
   const [serviceLocation, setServiceLocation] = useState(
@@ -143,23 +133,6 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
   const [locationSuccessMsg, setLocationSuccessMsg] = useState("");
   const [locationErrorMsg, setLocationErrorMsg] = useState("");
 
-  // Refresh client-side simulator bundle when parameters change
-  const refreshSimulatorBundle = (
-    updatedKw = keywords,
-    updatedLanguages = enabledLanguages,
-    updatedTone = tone,
-    updatedCustom = customSentences
-  ) => {
-    const newBundle = generateMultiLanguageSentenceBundle(updatedLanguages, {
-      keywords: updatedKw,
-      businessType: tenant.businessType,
-      tone: updatedTone,
-      customSentences: updatedCustom,
-      seedOffset: simIndex,
-    });
-    setBundle(newBundle);
-  };
-
   const handleAddKeyword = (kwToAdd?: string) => {
     const target = (kwToAdd || keywordInput).trim().toLowerCase();
     if (!target) return;
@@ -170,13 +143,11 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
     const updated = [...keywords, target];
     setKeywords(updated);
     setKeywordInput("");
-    refreshSimulatorBundle(updated);
   };
 
   const handleRemoveKeyword = (indexToRemove: number) => {
     const updated = keywords.filter((_, i) => i !== indexToRemove);
     setKeywords(updated);
-    refreshSimulatorBundle(updated);
   };
 
   const handleAddMultipleKeywords = (kws: string[]) => {
@@ -186,7 +157,6 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
     if (toAdd.length === 0) return;
     const updated = [...keywords, ...toAdd];
     setKeywords(updated);
-    refreshSimulatorBundle(updated);
   };
 
   const handleFetchLocationKeywords = async (locOverride?: string) => {
@@ -243,87 +213,60 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
     if (!updated.includes(simLanguage)) {
       setSimLanguage((updated[0] as SupportedLanguage) || "EN");
     }
-    refreshSimulatorBundle(keywords, updated);
   };
 
-  const handleAddCustomSentence = () => {
-    if (!customInput.trim()) return;
-    const updated = [...customSentences, customInput.trim()];
-    setCustomSentences(updated);
-    setCustomInput("");
-    refreshSimulatorBundle(keywords, enabledLanguages, tone, updated);
+  // Options customers will see (same rules as the live review page)
+  const previewAspects = getReviewAspects(keywords);
+
+  const toggleSimPick = (aspect: string) => {
+    setSimPicks((prev) =>
+      prev.includes(aspect)
+        ? prev.filter((a) => a !== aspect)
+        : prev.length >= MAX_PICKED_ASPECTS
+          ? prev
+          : [...prev, aspect]
+    );
   };
 
-  const handleRemoveCustomSentence = (index: number) => {
-    const updated = customSentences.filter((_, i) => i !== index);
-    setCustomSentences(updated);
-    refreshSimulatorBundle(keywords, enabledLanguages, tone, updated);
-  };
-
-  const handleShufflePreview = () => {
-    const nextIdx = simIndex + 1;
-    setSimIndex(nextIdx);
-    const newBundle = generateMultiLanguageSentenceBundle(enabledLanguages, {
-      keywords,
-      businessType: tenant.businessType,
-      tone,
-      customSentences,
-      seedOffset: nextIdx,
-    });
-    setBundle(newBundle);
-  };
-
-  const handleCopyPreviewText = (text: string) => {
-    if (!text) return;
-    navigator.clipboard.writeText(text);
-    setCopiedToast(true);
-    setTimeout(() => setCopiedToast(false), 2500);
-  };
-
-  const handleAiBrainstorm = async () => {
-    setIsAiGenerating(true);
-    setAiSuccessMessage("");
+  const handlePreviewDraft = async () => {
+    if (simPicks.length === 0) return;
+    setIsSimDrafting(true);
+    setErrorMessage("");
     try {
-      const res = await fetch("/api/dashboard/keywords/ai-generate", {
+      const res = await fetch("/api/dashboard/keywords/draft-preview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          keywords,
-          businessType: tenant.businessType,
-          language: aiGenLanguage || simLanguage,
+          aspects: simPicks,
+          language: simLanguage,
           tone,
-          count: 5,
+          businessDescription,
         }),
       });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.suggestions)) {
-        setAiSuggestions(data.suggestions);
-        setAiSuccessMessage(data.message || `Generated ${data.suggestions.length} reviews for your business!`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.draft) {
+        setSimDraft(data.draft);
+        setSimCopied(false);
+        setSimDraftSource(data.source === "ai" ? "ai" : "basic");
       } else {
-        setErrorMessage(data.error || "Failed to generate AI reviews");
+        setErrorMessage(data.error || "Could not write a preview draft.");
       }
-    } catch (e) {
-      console.error("AI Generation error:", e);
-      setErrorMessage("Could not generate reviews. Please check your network connection.");
+    } catch {
+      setErrorMessage("Could not write a preview draft. Please check your connection.");
     } finally {
-      setIsAiGenerating(false);
+      setIsSimDrafting(false);
     }
   };
 
-  const handleAddAiSuggestion = (sentence: string) => {
-    if (!sentence || customSentences.includes(sentence)) return;
-    const updated = [...customSentences, sentence];
-    setCustomSentences(updated);
-    refreshSimulatorBundle(keywords, enabledLanguages, tone, updated);
-  };
-
-  const handleAddAllAiSuggestions = () => {
-    if (aiSuggestions.length === 0) return;
-    const toAdd = aiSuggestions.filter((s) => !customSentences.includes(s));
-    const updated = [...customSentences, ...toAdd];
-    setCustomSentences(updated);
-    setAiSuggestions([]);
-    refreshSimulatorBundle(keywords, enabledLanguages, tone, updated);
+  const handleCopySimDraft = async () => {
+    if (!simDraft) return;
+    try {
+      await navigator.clipboard.writeText(simDraft);
+      setSimCopied(true);
+      setTimeout(() => setSimCopied(false), 2500);
+    } catch {
+      setErrorMessage("Could not copy. Select the text and copy it manually.");
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -343,6 +286,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
           keywords,
           customSentences,
           tone,
+          businessDescription,
         }),
       });
 
@@ -361,12 +305,6 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
       setIsSaving(false);
     }
   };
-
-  // Get active preview sentence for simulator
-  const activeSentenceList = bundle[simLanguage] || bundle["EN"] || [];
-  const currentSentence =
-    activeSentenceList[simIndex % (activeSentenceList.length || 1)] ||
-    "Thank you for the wonderful experience! Highly recommended!";
 
   return (
     <div className="space-y-6">
@@ -510,11 +448,6 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                       type="button"
                       onClick={() => {
                         setTone(t.value);
-                        refreshSimulatorBundle(
-                          keywords,
-                          enabledLanguages,
-                          t.value
-                        );
                       }}
                       className={`p-3 text-left rounded-xl border transition-all cursor-pointer ${
                         isSelected
@@ -615,8 +548,9 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
             </div>
 
             <p className="text-xs text-slate-500 leading-relaxed">
-              Add services, specialty items, or features you want customers to
-              mention in their Google Reviews to rank higher on search.
+              Customers see these as &quot;What did you like?&quot; options after rating you (first{" "}
+              {MAX_REVIEW_ASPECTS} shown). Use short phrases a customer would tap, like
+              &quot;screen replacement&quot; or &quot;fast service&quot;.
             </p>
 
             {/* Keyword Input Bar */}
@@ -950,74 +884,24 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
             )}
           </div>
 
-          {/* Section 4: Custom Review Templates & AI Brainstorm */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-teal-600" />
-                <h3 className="text-base font-bold text-slate-900">
-                  Custom Review Templates & AI Assistant
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={handleAiBrainstorm}
-                disabled={isAiGenerating}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl border border-indigo-200 transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{isAiGenerating ? "Generating..." : "✨ AI Generate"}</span>
-              </button>
+          {/* Section 4: About the business (grounds the AI drafts) */}
+          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-teal-600" />
+              <h3 className="text-base font-bold text-slate-900">About Your Business</h3>
             </div>
-
-            <p className="text-xs text-slate-500">
-              Have specific one-liners or signature items you want mentioned? Add
-              them here or tap <strong>✨ AI Generate</strong> to brainstorm.
+            <p className="text-xs text-slate-500 leading-relaxed">
+              One or two lines on what you sell or do. The AI uses this as background so drafts fit
+              your business. It only writes about what the customer picks, never invents extra details.
             </p>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={customInput}
-                onChange={(e) => setCustomInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddCustomSentence();
-                  }
-                }}
-                placeholder="e.g., Must try their signature cold coffee & brownies!"
-                className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900"
-              />
-              <button
-                type="button"
-                onClick={handleAddCustomSentence}
-                disabled={!customInput.trim()}
-                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 disabled:opacity-40 text-white rounded-xl text-sm font-semibold transition-all cursor-pointer"
-              >
-                Add
-              </button>
-            </div>
-
-            {customSentences.length > 0 && (
-              <div className="space-y-2 pt-2">
-                {customSentences.map((sentence, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start justify-between gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700"
-                  >
-                    <span>&quot;{sentence}&quot;</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveCustomSentence(idx)}
-                      className="text-slate-400 hover:text-rose-600 shrink-0 p-1 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <textarea
+              value={businessDescription}
+              onChange={(e) => setBusinessDescription(e.target.value.slice(0, 600))}
+              rows={3}
+              placeholder="e.g., Mobile phone shop in Thoothukudi — new phones, accessories, screen replacement and battery repairs."
+              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900"
+            />
+            <div className="text-right text-[11px] text-slate-400">{businessDescription.length}/600</div>
           </div>
         </div>
 
@@ -1039,14 +923,6 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
 
             {/* Mobile Screen Shell */}
             <div className="bg-white text-slate-900 rounded-2xl p-5 shadow-inner border border-slate-200 relative overflow-hidden">
-              {/* Copied Toast Banner */}
-              {copiedToast && (
-                <div className="absolute top-3 left-4 right-4 bg-slate-900 text-white text-xs font-semibold py-2 px-3 rounded-xl shadow-lg flex items-center justify-center gap-2 animate-in fade-in slide-in-from-top-2 duration-150 z-20">
-                  <CheckCircle className="w-4 h-4 text-emerald-400" />
-                  <span>Review copied! Ready to paste on Google 🚀</span>
-                </div>
-              )}
-
               {/* Brand Avatar */}
               <div className="text-center mb-4">
                 {tenant.logoUrl ? (
@@ -1067,14 +943,11 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                   <span>{tenant.name}</span>
                   <CheckCircle className="w-3 h-3 text-teal-600" />
                 </div>
-                <div className="flex justify-center gap-1 text-amber-400 mt-2">
-                  {"★★★★★"}
-                </div>
-                <h4 className="text-base font-bold text-slate-900 mt-1">
+                <h4 className="text-base font-bold text-slate-900 mt-2">
                   Thank You for 5 Stars!
                 </h4>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  We prepared a quick review for you:
+                  Tap what you liked and we&apos;ll help you put it into words.
                 </p>
               </div>
 
@@ -1102,40 +975,87 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                 })}
               </div>
 
-              {/* Suggested Review Card */}
-              <div className="relative bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-3 text-left">
-                <span className="text-2xl text-teal-500 font-serif leading-none block mb-1">
-                  “
-                </span>
-                <p className="text-xs text-slate-800 leading-relaxed font-medium">
-                  {currentSentence}
-                </p>
-                <span className="text-2xl text-teal-500 font-serif leading-none block text-right mt-1">
-                  ”
-                </span>
+              {/* What did you like? */}
+              <p className="text-xs font-semibold text-slate-700 mb-2">
+                What did you like? <span className="font-normal text-slate-400">(pick up to {MAX_PICKED_ASPECTS})</span>
+              </p>
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {previewAspects.map((aspect) => {
+                  const isPicked = simPicks.includes(aspect);
+                  return (
+                    <button
+                      key={aspect}
+                      type="button"
+                      aria-pressed={isPicked}
+                      onClick={() => toggleSimPick(aspect)}
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
+                        isPicked
+                          ? "text-white border-transparent"
+                          : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                      }`}
+                      style={isPicked ? { backgroundColor: tenant.primaryColor } : undefined}
+                    >
+                      {isPicked && <Check className="w-3 h-3" />}
+                      <span>{aspect}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* 1-Click Action Buttons */}
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => handleCopyPreviewText(currentSentence)}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-xs shadow-xs transition-all active:scale-98 cursor-pointer"
-                  style={{ backgroundColor: tenant.primaryColor }}
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Review & Open Google</span>
-                </button>
+              <button
+                type="button"
+                onClick={handlePreviewDraft}
+                disabled={isSimDrafting || simPicks.length === 0}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-white font-semibold rounded-xl text-xs shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                style={{ backgroundColor: tenant.primaryColor }}
+              >
+                {isSimDrafting ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                <span>{isSimDrafting ? "Writing draft..." : simDraft ? "Write another draft" : "Help me write it"}</span>
+              </button>
 
-                <button
-                  type="button"
-                  onClick={handleShufflePreview}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Try Another (Non-Repeating)</span>
-                </button>
-              </div>
+              {simDraft && (
+                <div className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-left">
+                  <p className="text-xs text-slate-800 leading-relaxed">{simDraft}</p>
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    {simDraftSource === "ai"
+                      ? "Written by AI from the picks. The customer can edit it before posting."
+                      : "Basic draft (AI unavailable). Add a Gemini API key for better drafts."}
+                  </p>
+                </div>
+              )}
+
+              {simDraft && (
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <button
+                    type="button"
+                    onClick={handleCopySimDraft}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
+                  >
+                    {simCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{simCopied ? "Copied" : "Copy"}</span>
+                  </button>
+                  {tenant.googleReviewUrl ? (
+                    <a
+                      href={tenant.googleReviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-white font-semibold rounded-xl text-xs transition-colors"
+                      style={{ backgroundColor: tenant.primaryColor }}
+                    >
+                      <span>Open Google</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center justify-center px-3 py-2 bg-amber-50 text-amber-700 rounded-xl text-[11px] font-medium text-center">
+                      Add your Google review link in Settings
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className="mt-3 text-center">
                 <span className="text-[11px] text-slate-400">
@@ -1148,12 +1068,11 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
             <div className="mt-3 p-3 bg-slate-800/80 rounded-xl text-[11px] text-slate-400 space-y-1">
               <div className="flex items-center gap-1.5 text-slate-200 font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-                <span>Zero Duplicate Penalties</span>
+                <span>Every review is the customer&apos;s own</span>
               </div>
               <p>
-                Every customer tapping at your shop gets a fresh combination.
-                Google search ranks reviews higher when distinct customers use
-                your target keywords.
+                Customers choose what they liked from your keywords (first {MAX_REVIEW_ASPECTS} shown),
+                then edit the draft. Reviews match each real visit and never repeat word for word.
               </p>
             </div>
           </div>

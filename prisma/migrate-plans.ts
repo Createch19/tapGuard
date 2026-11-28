@@ -139,6 +139,8 @@ export async function runCompleteMigration(): Promise<{ success: boolean; logs: 
     await client.query(`
       ALTER TABLE IF EXISTS tenant_gemini_configs
         ADD COLUMN IF NOT EXISTS reply_length TEXT DEFAULT '2_SENTENCES';
+      ALTER TABLE IF EXISTS tenant_review_keywords
+        ADD COLUMN IF NOT EXISTS business_description TEXT;
 
       ALTER TABLE IF EXISTS google_locations
         ADD COLUMN IF NOT EXISTS description TEXT,

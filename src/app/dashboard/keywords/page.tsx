@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import KeywordsClient from "./KeywordsClient";
 import {
   getKeywordPresetsForBusinessType,
-  generateMultiLanguageSentenceBundle,
   SupportedLanguage,
 } from "@/lib/sentence-generator";
 
@@ -59,15 +58,6 @@ export default async function KeywordsPage() {
   const customSentences = config?.customSentences || [];
   const tone = (config?.tone as "CASUAL" | "ENTHUSIASTIC" | "SHORT" | "DETAILED") || "CASUAL";
 
-  // Initial pre-generated bundle
-  const initialBundle = generateMultiLanguageSentenceBundle(enabledLanguages, {
-    keywords,
-    businessType: tenant.businessType,
-    tone,
-    customSentences,
-    seedOffset: config?.lastServedIndex || 0,
-  });
-
   return (
     <KeywordsClient
       tenant={{
@@ -88,7 +78,7 @@ export default async function KeywordsPage() {
         customSentences,
         tone,
         presets,
-        initialBundle,
+        businessDescription: config?.businessDescription || "",
         detectedLocation: detectedLocation || null,
       }}
     />

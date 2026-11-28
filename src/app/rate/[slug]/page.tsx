@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import ReviewGateClient from "./ReviewGateClient";
-import { generateMultiLanguageSentenceBundle } from "@/lib/sentence-generator";
+import { getReviewAspects } from "@/lib/review-aspects";
 import { BusinessProfileData } from "@/lib/business-profile";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +54,7 @@ export default async function RatePage({
     isEnabled: boolean;
     primaryLanguage: string;
     enabledLanguages: string[];
-    sentenceBundle: Record<string, string[]>;
+    aspects: string[];
   } | null = null;
 
   if (isKeywordsActive && rk) {
@@ -62,34 +62,13 @@ export default async function RatePage({
       rk.enabledLanguages && rk.enabledLanguages.length > 0
         ? rk.enabledLanguages
         : ["EN", "TANGLISH", "TA"];
-    const primaryLanguage = rk.primaryLanguage || "EN";
-    const keywords = rk.keywords || [];
-    const customSentences = rk.customSentences || [];
-    const tone = (rk.tone as unknown as "CASUAL" | "ENTHUSIASTIC" | "DETAILED" | "SHORT") || "CASUAL";
-    const seedOffset = rk.lastServedIndex || 0;
 
-    const nextIndex = (rk.lastServedIndex + 1) % 10000;
-    prisma.tenantReviewKeyword
-      .update({
-        where: { id: rk.id },
-        data: { lastServedIndex: nextIndex },
-      })
-      .catch(() => {});
-
-    const bundle = generateMultiLanguageSentenceBundle(enabledLanguages, {
-      keywords,
-      businessType: tenant.businessType,
-      tone,
-      customSentences,
-      seedOffset,
-      primaryLanguage,
-    });
-
+    // Customers pick from these ("What did you like?"); the draft is written from their picks only.
     keywordConfig = {
       isEnabled: true,
-      primaryLanguage,
+      primaryLanguage: rk.primaryLanguage || "EN",
       enabledLanguages,
-      sentenceBundle: bundle,
+      aspects: getReviewAspects(rk.keywords),
     };
   }
 

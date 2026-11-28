@@ -69,7 +69,7 @@ interface ReviewGateProps {
     isEnabled: boolean;
     primaryLanguage: string;
     enabledLanguages: string[];
-    sentenceBundle: Record<string, string[]>;
+    aspects: string[];
   } | null;
   removePoweredBy?: boolean;
 }
@@ -115,8 +115,13 @@ export default function ReviewGateClient({
   // Keyword Review Generator State
   const initialLang = keywordConfig?.primaryLanguage || "EN";
   const [selectedLang, setSelectedLang] = useState<string>(initialLang);
-  const [sentenceIdx, setSentenceIdx] = useState<number>(0);
   const [isCopied, setIsCopied] = useState<boolean>(false);
+  // Customer-led draft: the customer picks what they liked, then edits the AI draft.
+  const [pickedAspects, setPickedAspects] = useState<string[]>([]);
+  const [customerNote, setCustomerNote] = useState("");
+  const [reviewDraft, setReviewDraft] = useState("");
+  const [isDrafting, setIsDrafting] = useState(false);
+  const [draftError, setDraftError] = useState("");
 
   // Private feedback form state
   const [customerName, setCustomerName] = useState("");
@@ -164,26 +169,59 @@ export default function ReviewGateClient({
     }
   };
 
-  // Keyword Sentence Helpers
-  const normSelectedLang = (selectedLang || initialLang || "EN").toUpperCase();
-  const currentLangBundle =
-    keywordConfig?.sentenceBundle?.[normSelectedLang] ||
-    keywordConfig?.sentenceBundle?.[selectedLang] ||
-    keywordConfig?.sentenceBundle?.["EN"] ||
-    [];
-  const currentSentence =
-    currentLangBundle.length > 0
-      ? currentLangBundle[sentenceIdx % currentLangBundle.length]
-      : "";
-
-  const handleShuffleSentence = () => {
-    setSentenceIdx((prev) => prev + 1);
-    setIsCopied(false);
+  // Customer-led review draft helpers
+  const MAX_PICKS = 5;
+  const toggleAspect = (aspect: string) => {
+    setPickedAspects((prev) =>
+      prev.includes(aspect)
+        ? prev.filter((a) => a !== aspect)
+        : prev.length >= MAX_PICKS
+          ? prev
+          : [...prev, aspect]
+    );
   };
 
-  const handleCopyAndOpenGoogle = () => {
-    if (currentSentence) {
-      navigator.clipboard.writeText(currentSentence);
+  const handleWriteDraft = async () => {
+    if (pickedAspects.length === 0 && !customerNote.trim()) {
+      setDraftError("Pick at least one thing you liked.");
+      return;
+    }
+    setIsDrafting(true);
+    setDraftError("");
+    setIsCopied(false);
+    try {
+      const res = await fetch("/api/review-draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: cardSlug,
+          rating: selectedRating,
+          language: selectedLang,
+          aspects: pickedAspects,
+          note: customerNote,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.draft) {
+        setReviewDraft(json.draft);
+      } else {
+        setDraftError(json.error || "Could not write a draft. You can type your review below.");
+      }
+    } catch {
+      setDraftError("Could not write a draft. You can type your review below.");
+    } finally {
+      setIsDrafting(false);
+    }
+  };
+
+  const handleCopyAndOpenGoogle = async () => {
+    const text = reviewDraft.trim();
+    if (text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // Clipboard can be blocked (e.g. in-app browsers); the customer can still paste manually.
+      }
       setIsCopied(true);
       trackOutcome("REVIEW_COPIED", selectedRating);
       setTimeout(() => {
@@ -331,7 +369,7 @@ export default function ReviewGateClient({
                   {keywordConfig?.isEnabled && (
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs text-teal-700 bg-teal-50/80 py-2 px-3 rounded-xl font-medium animate-in fade-in">
                       <Sparkles className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                      <span>Rate 4–5★ to get a 1-click ready review for Google!</span>
+                      <span>Rate 4–5★ and we&apos;ll help you write your Google review</span>
                     </div>
                   )}
                 </div>
@@ -354,10 +392,11 @@ export default function ReviewGateClient({
                     Thank You for {selectedRating} Stars!
                   </h3>
 
-                  {keywordConfig?.isEnabled && currentSentence ? (
+                  {keywordConfig?.isEnabled ? (
                     <>
                       <p className="text-xs text-slate-500 leading-relaxed mb-3">
-                        Help others find us on Google! We prepared a quick review for you:
+                        Would you share it on Google? Tap what you liked and we&apos;ll help you
+                        put it into words. You can change anything before posting.
                       </p>
 
                       {/* Language Selection Tabs */}
@@ -398,50 +437,114 @@ export default function ReviewGateClient({
                         </div>
                       )}
 
-                      {/* Suggested Review Card */}
-                      <div className="relative bg-slate-50 border border-slate-200/90 rounded-2xl p-4 mb-3 text-left">
-                        <span className="text-xl text-teal-600 font-serif leading-none block mb-1">
-                          “
-                        </span>
-                        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
-                          {currentSentence}
+                      {/* What did you like? */}
+                      <div className="text-left mb-3">
+                        <p className="text-xs font-semibold text-slate-700 mb-2">
+                          What did you like? <span className="font-normal text-slate-400">(pick up to {MAX_PICKS})</span>
                         </p>
-                        <span className="text-xl text-teal-600 font-serif leading-none block text-right mt-1">
-                          ”
-                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {keywordConfig.aspects.map((aspect) => {
+                            const isPicked = pickedAspects.includes(aspect);
+                            return (
+                              <button
+                                key={aspect}
+                                type="button"
+                                aria-pressed={isPicked}
+                                onClick={() => toggleAspect(aspect)}
+                                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                                  isPicked
+                                    ? "text-white border-transparent"
+                                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                                }`}
+                                style={isPicked ? { backgroundColor: primaryColor } : undefined}
+                              >
+                                {isPicked && <Check className="w-3 h-3" />}
+                                <span>{aspect}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <input
+                          type="text"
+                          value={customerNote}
+                          maxLength={300}
+                          onChange={(e) => setCustomerNote(e.target.value)}
+                          placeholder="Anything else? (optional, in your own words)"
+                          className="mt-2.5 w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
+                        />
                       </div>
 
-                      {/* Action Buttons */}
-                      <div className="space-y-2">
-                        <button
-                          type="button"
-                          onClick={handleCopyAndOpenGoogle}
-                          className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-white font-semibold rounded-2xl shadow-sm transition-all text-sm group cursor-pointer active:scale-98"
-                          style={{ backgroundColor: primaryColor }}
-                        >
-                          {isCopied ? (
-                            <>
-                              <CheckCircle className="w-4 h-4 text-white" />
-                              <span>Copied! Opening Google...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-4 h-4" />
-                              <span>Copy Review & Open Google</span>
-                              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                            </>
-                          )}
-                        </button>
+                      <button
+                        type="button"
+                        onClick={handleWriteDraft}
+                        disabled={isDrafting || (pickedAspects.length === 0 && !customerNote.trim())}
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {isDrafting ? (
+                          <>
+                            <RefreshCw className="w-4 h-4 animate-spin" />
+                            <span>Writing your draft...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Sparkles className="w-4 h-4" style={{ color: primaryColor }} />
+                            <span>{reviewDraft ? "Rewrite from my picks" : "Help me write it"}</span>
+                          </>
+                        )}
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={handleShuffleSentence}
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-xs transition-colors cursor-pointer"
-                        >
-                          <RefreshCw className="w-3 h-3" />
-                          <span>Try Another (Non-Repeating)</span>
-                        </button>
+                      {draftError && (
+                        <p className="text-xs text-rose-600 mt-2">{draftError}</p>
+                      )}
+
+                      {/* Review box is always available: customers can type their own or edit the draft */}
+                      <div className="mt-3 text-left">
+                        <label htmlFor="review-draft" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Your review <span className="font-normal text-slate-400">(edit it so it sounds like you)</span>
+                        </label>
+                        <textarea
+                          id="review-draft"
+                          value={reviewDraft}
+                          onChange={(e) => {
+                            setReviewDraft(e.target.value);
+                            setIsCopied(false);
+                          }}
+                          rows={4}
+                          placeholder="Tap 'Help me write it' or type a few words about your visit..."
+                          className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
+                        />
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyAndOpenGoogle}
+                        className="mt-2 w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 text-white font-semibold rounded-2xl shadow-sm transition-all text-sm group cursor-pointer active:scale-98"
+                        style={{ backgroundColor: primaryColor }}
+                      >
+                        {isCopied ? (
+                          <>
+                            <CheckCircle className="w-4 h-4 text-white" />
+                            <span>Copied! Opening Google...</span>
+                          </>
+                        ) : reviewDraft.trim() ? (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            <span>Copy & Open Google</span>
+                            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                          </>
+                        ) : (
+                          <>
+                            <span>Open Google Reviews</span>
+                            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                          </>
+                        )}
+                      </button>
+                      {reviewDraft.trim() && !isCopied && (
+                        <p className="text-[11px] text-slate-400 mt-1.5">
+                          We&apos;ll copy it for you. On Google, tap the review box and paste.
+                        </p>
+                      )}
 
                       <a
                         href={googleReviewUrl || "https://google.com"}
