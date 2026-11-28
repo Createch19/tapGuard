@@ -19,8 +19,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "generate_answer") {
-      const q = await prisma.googleQuestion.findUnique({
-        where: { id: questionId },
+      const q = await prisma.googleQuestion.findFirst({
+        where: { id: questionId, location: { tenantId } },
       });
 
       if (!q) {
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
         knowledgeBase: tenant.geminiConfig?.knowledgeBase,
         escalationPhone: tenant.geminiConfig?.escalationPhone,
         apiKey: tenant.geminiConfig?.customApiKey || process.env.GEMINI_API_KEY,
-        model: tenant.geminiConfig?.model || "gemini-1.5-flash",
+        model: tenant.geminiConfig?.model || "gemini-3.5-flash",
       });
 
       const updated = await prisma.googleQuestion.update({
@@ -53,6 +53,14 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Answer text is required" }, { status: 400 });
       }
 
+      const owned = await prisma.googleQuestion.findFirst({
+        where: { id: questionId, location: { tenantId } },
+        select: { id: true },
+      });
+      if (!owned) {
+        return NextResponse.json({ error: "Question not found" }, { status: 404 });
+      }
+
       const updated = await prisma.googleQuestion.update({
         where: { id: questionId },
         data: {
@@ -64,7 +72,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "Answer published to Google Maps Q&A successfully!",
+        message: "Answer saved in TapGenie only. Google retired its Q&A API on 3 Nov 2025, so answers can no longer be posted to Google from here.",
         question: updated,
       });
     }

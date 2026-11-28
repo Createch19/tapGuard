@@ -165,7 +165,12 @@ export default function GoogleCommandCenterClient({
   const [flaggingMediaId, setFlaggingMediaId] = useState<string | null>(null);
 
   // Gemini Settings Tab state
-  const [geminiModel, setGeminiModel] = useState(data.geminiConfig.model || "gemini-1.5-flash");
+  // Retired 1.5 / 2.0 model names are upgraded server-side (see normalizeGeminiModel); mirror that here.
+  const [geminiModel, setGeminiModel] = useState(
+    !data.geminiConfig.model || /^gemini-(1\.5|2\.0)/.test(data.geminiConfig.model)
+      ? "gemini-3.5-flash"
+      : data.geminiConfig.model
+  );
   const [geminiTone, setGeminiTone] = useState(data.geminiConfig.brandTone || "SOFT");
   const [geminiLength, setGeminiLength] = useState(data.geminiConfig.replyLength || "2_SENTENCES");
   const [knowledgeBase, setKnowledgeBase] = useState(data.geminiConfig.knowledgeBase || "");
@@ -185,6 +190,7 @@ export default function GoogleCommandCenterClient({
       status: "PASS" | "FAIL" | "WARN" | "SKIP";
       detail: string;
     }[];
+    needsReconnect?: boolean;
     checkedAt: string;
   } | null>(null);
   const [isRunningHealthCheck, setIsRunningHealthCheck] = useState(false);
@@ -250,6 +256,8 @@ export default function GoogleCommandCenterClient({
       if (json.success && json.draft) {
         setReplyDrafts((prev) => ({ ...prev, [reviewId]: json.draft }));
         showToast("Gemini AI drafted a personalized reply!");
+      } else {
+        showToast(json.error || "Could not generate a reply.");
       }
     } catch {
       showToast("Error generating reply.");
@@ -284,7 +292,9 @@ export default function GoogleCommandCenterClient({
               : r
           ),
         }));
-        showToast("Official reply published to Google Maps!");
+        showToast(json.message || "Official reply published to Google Maps!");
+      } else {
+        showToast(json.error || "Failed to publish reply.");
       }
     } catch {
       showToast("Failed to publish reply.");
@@ -306,6 +316,8 @@ export default function GoogleCommandCenterClient({
       if (json.success && json.draft) {
         setQaDrafts((prev) => ({ ...prev, [questionId]: json.draft }));
         showToast("Gemini drafted a grounded answer!");
+      } else {
+        showToast(json.error || "Could not generate an answer.");
       }
     } catch {
       showToast("Failed to generate answer.");
@@ -340,7 +352,9 @@ export default function GoogleCommandCenterClient({
               : q
           ),
         }));
-        showToast("Answer published live to Google Maps Q&A!");
+        showToast(json.message || "Answer saved.");
+      } else {
+        showToast(json.error || "Failed to save answer.");
       }
     } catch {
       showToast("Failed to publish answer.");
@@ -370,6 +384,8 @@ export default function GoogleCommandCenterClient({
           })),
         }));
         showToast(json.message);
+      } else {
+        showToast(json.error || "Error updating stock availability.");
       }
     } catch {
       showToast("Error updating stock availability.");
@@ -412,7 +428,7 @@ export default function GoogleCommandCenterClient({
           categoryName: "",
           dietaryTag: "VEGETARIAN",
         });
-        showToast("Item added to Google Structured Menu!");
+        showToast(json.message || "Menu item added.");
       } else {
         showToast(json.error || "Failed to add menu item.");
       }
@@ -435,7 +451,9 @@ export default function GoogleCommandCenterClient({
       });
       const json = await res.json();
       if (json.success) {
-        showToast("Operating hours synced to Google Search & Maps!");
+        showToast(json.message || "Operating hours saved.");
+      } else {
+        showToast(json.error || "Failed to save hours.");
       }
     } catch {
       showToast("Failed to save hours.");
@@ -478,7 +496,9 @@ export default function GoogleCommandCenterClient({
           actionUrl: tenant.googleReviewUrl || "https://tapgenie.io",
           daysValid: "7",
         });
-        showToast("Google Post published live to Google Search & Maps!");
+        showToast(json.message || "Google Post published.");
+      } else {
+        showToast(json.error || "Failed to publish Google Post.");
       }
     } catch {
       showToast("Failed to publish Google Post.");
@@ -508,7 +528,9 @@ export default function GoogleCommandCenterClient({
             m.id === mediaId ? { ...m, flaggedForRemoval: true } : m
           ),
         }));
-        showToast("Removal request flagged and sent to Google Content Review team.");
+        showToast(json.message || "Photo marked in TapGenie.");
+      } else {
+        showToast(json.error || "Failed to flag image.");
       }
     } catch {
       showToast("Failed to flag image.");
@@ -1078,6 +1100,28 @@ export default function GoogleCommandCenterClient({
                   </span>
                 )}
               </div>
+
+              {healthData?.needsReconnect && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3.5">
+                  <div className="flex items-start gap-2.5">
+                    <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-rose-200">Google access needs to be renewed</p>
+                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                        Google stopped accepting TapGenie&apos;s saved access for this business. Reconnect and
+                        allow the Business Profile permission to restore reviews, posts and sync.
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href="/api/auth/google/connect"
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold px-3.5 py-2 rounded-lg transition-colors"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reconnect Google</span>
+                  </a>
+                </div>
+              )}
 
               {isRunningHealthCheck && !healthData && (
                 <div className="flex items-center gap-2 text-xs text-slate-400 py-3">
@@ -2313,9 +2357,9 @@ export default function GoogleCommandCenterClient({
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label
-                      onClick={() => setGeminiModel("gemini-1.5-flash")}
+                      onClick={() => setGeminiModel("gemini-3.5-flash")}
                       className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 ${
-                        geminiModel === "gemini-1.5-flash"
+                        geminiModel === "gemini-3.5-flash"
                           ? "bg-teal-50/60 border-teal-500 ring-1 ring-teal-500"
                           : "bg-white border-slate-200 hover:bg-slate-50"
                       }`}
@@ -2323,18 +2367,18 @@ export default function GoogleCommandCenterClient({
                       <Sparkles className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
                       <div>
                         <div className="font-bold text-xs text-slate-900">
-                          Gemini 1.5 Flash (Recommended)
+                          Gemini 3.5 Flash (Recommended)
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Sub-second latency, ideal for high-volume instant review drafting and live chat
+                          Best quality for review replies, Q&A answers and competitor insights
                         </p>
                       </div>
                     </label>
 
                     <label
-                      onClick={() => setGeminiModel("gemini-1.5-pro")}
+                      onClick={() => setGeminiModel("gemini-3.5-flash-lite")}
                       className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 ${
-                        geminiModel === "gemini-1.5-pro"
+                        geminiModel === "gemini-3.5-flash-lite"
                           ? "bg-teal-50/60 border-teal-500 ring-1 ring-teal-500"
                           : "bg-white border-slate-200 hover:bg-slate-50"
                       }`}
@@ -2342,10 +2386,10 @@ export default function GoogleCommandCenterClient({
                       <Sparkles className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                       <div>
                         <div className="font-bold text-xs text-slate-900">
-                          Gemini 1.5 Pro
+                          Gemini 3.5 Flash-Lite
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Advanced multi-lingual sentiment and reasoning for complex corporate policies
+                          Fastest and cheapest; good for high-volume reply drafting
                         </p>
                       </div>
                     </label>

@@ -382,38 +382,50 @@ export async function runCompleteMigration(): Promise<{ success: boolean; logs: 
     ];
 
     for (const config of planConfigs) {
+      // Create missing plans only. Never overwrite prices/limits edited in Admin → Plan Config.
       await prisma.planConfig.upsert({
         where: { plan: config.plan },
-        update: config,
+        update: {},
         create: config,
       });
     }
-    log("✅ Seeded 5-Tier Plan Configurations (Lite, Starter, Growth, Business, Enterprise).");
+    log("✅ Ensured 5-Tier Plan Configurations exist (existing plans left unchanged).");
 
-    // Ensure Super Admin exists if env credentials provided
-    const adminEmail = process.env.SUPER_ADMIN_EMAIL || "admin@tapgenie.io";
-    const adminPassword = process.env.SUPER_ADMIN_PASSWORD || "Admin@123456";
-    const passwordHash = await bcrypt.hash(adminPassword, 10);
-
-    const admin = await prisma.user.upsert({
-      where: { email: adminEmail },
-      update: {
-        role: "SUPER_ADMIN",
-        password: passwordHash,
-      },
-      create: {
-        email: adminEmail,
-        name: "TapGenie Admin",
-        password: passwordHash,
-        role: "SUPER_ADMIN",
-      },
-    });
-    log(`✅ Super Admin account verified: ${admin.email}`);
+    // Ensure Super Admin exists — only from explicit env credentials, never a built-in default.
+    const adminEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+    const adminPassword = process.env.SUPER_ADMIN_PASSWORD;
+    if (adminEmail && adminPassword && adminPassword.length >= 10) {
+      const passwordHash = await bcrypt.hash(adminPassword, 10);
+      const admin = await prisma.user.upsert({
+        where: { email: adminEmail },
+        update: {
+          role: "SUPER_ADMIN",
+          password: passwordHash,
+        },
+        create: {
+          email: adminEmail,
+          name: "TapGenie Admin",
+          password: passwordHash,
+          role: "SUPER_ADMIN",
+        },
+      });
+      log(`✅ Super Admin account verified: ${admin.email}`);
+    } else {
+      log(
+        "⚠️ SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD (min 10 chars) not set — skipped super admin setup. " +
+          "No default admin account is created."
+      );
+    }
 
     // Step 5: Seed Demo Touchpoint Data for Production
-    log("🛠️ Step 5: Syncing showcase demo touchpoints (/tap/artisan-counter & /tap/tap-805-ghost)...");
-    const demoResult = await seedDemoData(prisma);
-    logs.push(...demoResult.logs);
+    // Demo data overwrites the "artisan-bakery" and "genz" tenants, so it only runs when explicitly enabled.
+    if (process.env.SEED_DEMO_DATA === "true") {
+      log("🛠️ Step 5: Syncing showcase demo touchpoints (/tap/artisan-counter & /tap/tap-805-ghost)...");
+      const demoResult = await seedDemoData(prisma);
+      logs.push(...demoResult.logs);
+    } else {
+      log("⏭️ Step 5: Skipped demo data (set SEED_DEMO_DATA=true to enable).");
+    }
 
     log("🎉 Database migration and sync finished successfully!");
     return { success: true, logs };

@@ -24,7 +24,7 @@ export async function PUT(request: NextRequest) {
     const updated = await prisma.tenantGeminiConfig.upsert({
       where: { tenantId },
       update: {
-        model: model || "gemini-1.5-flash",
+        model: model || "gemini-3.5-flash",
         brandTone: brandTone || "SOFT",
         replyLength: replyLength || "2_SENTENCES",
         customPersona: customPersona ?? undefined,
@@ -38,7 +38,7 @@ export async function PUT(request: NextRequest) {
       },
       create: {
         tenantId,
-        model: model || "gemini-1.5-flash",
+        model: model || "gemini-3.5-flash",
         brandTone: brandTone || "SOFT",
         replyLength: replyLength || "2_SENTENCES",
         customPersona: customPersona || null,

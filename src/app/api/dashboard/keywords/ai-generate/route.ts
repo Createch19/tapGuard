@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       catalogContext,
       knowledgeBase: tenant.geminiConfig?.knowledgeBase || (tenant.businessProfile as any)?.bio || "",
       apiKey,
-      model: tenant.geminiConfig?.model || "gemini-1.5-flash",
+      model: tenant.geminiConfig?.model || "gemini-3.5-flash",
     });
 
     return NextResponse.json({

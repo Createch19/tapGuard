@@ -208,7 +208,10 @@ async function main() {
 
   // 3. Seed Super Admin User ONLY (No demo accounts or test records)
   const adminEmail = process.env.SUPER_ADMIN_EMAIL || "admin@tapgenie.io";
-  const adminPassword = process.env.SUPER_ADMIN_PASSWORD || "Admin@123456";
+  const adminPassword = process.env.SUPER_ADMIN_PASSWORD;
+  if (!adminPassword || adminPassword.length < 10) {
+    throw new Error("Set SUPER_ADMIN_PASSWORD (min 10 chars) in .env before running the seed.");
+  }
   const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
 
   const superAdmin = await prisma.user.upsert({

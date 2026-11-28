@@ -6,6 +6,7 @@ import {
   getGoogleOAuthRedirectUri,
   fetchGoogleBusinessAccountsDetailed,
   refreshGoogleAccessToken,
+  isGoogleReauthRequiredError,
 } from "@/lib/google-sync";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ interface HealthCheckResult {
     status: "PASS" | "FAIL" | "WARN" | "SKIP";
     detail: string;
   }[];
+  /** True when only the business owner reconnecting Google can fix the failure. */
+  needsReconnect: boolean;
   checkedAt: string;
 }
 
@@ -30,6 +33,7 @@ export async function GET() {
     const checks: HealthCheckResult["checks"] = [];
     let hasBlocker = false;
     let hasWarning = false;
+    let needsReconnect = false;
 
     // Check 1: OAuth Credentials
     const { clientId, clientSecret, isTenantCustom } = await getGoogleOAuthCredentials(tenantId);
@@ -93,11 +97,15 @@ export async function GET() {
               status: "PASS",
               detail: "Token was expired but successfully refreshed.",
             });
-          } catch (refreshErr: any) {
+          } catch (refreshErr) {
+            const reauth = isGoogleReauthRequiredError(refreshErr);
+            if (reauth) needsReconnect = true;
             checks.push({
               name: "Access Token",
               status: "FAIL",
-              detail: `Token expired and refresh failed: ${refreshErr.message}`,
+              detail: reauth
+                ? (refreshErr as Error).message
+                : `Token expired and refresh failed: ${(refreshErr as Error).message}`,
             });
             hasBlocker = true;
           }
@@ -124,12 +132,19 @@ export async function GET() {
               accountsRes.rawResponse?.includes("quota_limit_value") ||
               accountsRes.rawResponse?.includes("RESOURCE_EXHAUSTED");
 
+            const isPermissionProblem =
+              accountsRes.httpStatus === 401 ||
+              /insufficient authentication scopes/i.test(accountsRes.errorMessage || "");
+            if (isPermissionProblem) needsReconnect = true;
+
             checks.push({
               name: "Google Business API Access",
               status: "FAIL",
               detail: isQuotaZero
                 ? "API quota is 0. Submit the Google Business Profile API Access Request Form to raise quota for your project."
-                : `API returned HTTP ${accountsRes.httpStatus}: ${accountsRes.errorMessage}`,
+                : isPermissionProblem
+                  ? `Google has not given TapGenie permission to manage this Business Profile (HTTP ${accountsRes.httpStatus}). Click "Reconnect Google" and tick the Business Profile permission.`
+                  : `API returned HTTP ${accountsRes.httpStatus}: ${accountsRes.errorMessage}`,
             });
             hasBlocker = true;
           } else if (!accountsRes.data || accountsRes.data.length === 0) {
@@ -188,6 +203,7 @@ export async function GET() {
     const result: HealthCheckResult = {
       overall,
       checks,
+      needsReconnect,
       checkedAt: new Date().toISOString(),
     };
 

@@ -124,7 +124,7 @@ export async function PUT(request: NextRequest) {
         create: {
           tenantId,
           customApiKey: geminiApiKey ? String(geminiApiKey).trim() : null,
-          model: "gemini-1.5-flash",
+          model: "gemini-3.5-flash",
           brandTone: brandTone ? String(brandTone) : "SOFT",
           replyLength: replyLength ? String(replyLength) : "2_SENTENCES",
         },

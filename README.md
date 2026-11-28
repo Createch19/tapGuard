@@ -79,7 +79,9 @@ Visit [http://localhost:3000](http://localhost:3000).
 
 | Portal | URL | Email | Password | Role |
 |---|---|---|---|---|
-| **Super Admin** | `/login` (or `/admin`) | `admin@tapgenie.io` | `Admin@123456` | Platform Super Admin |
+| **Super Admin** | `/login` (or `/admin`) | value of `SUPER_ADMIN_EMAIL` | value of `SUPER_ADMIN_PASSWORD` | Platform Super Admin |
+
+The super admin is created from `SUPER_ADMIN_EMAIL` and `SUPER_ADMIN_PASSWORD` (min 10 characters) on each start. There is no built-in default password.
 
 The Super Admin account is used to maintain the system:
 - Register and onboard new business tenants

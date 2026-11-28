@@ -437,44 +437,40 @@ export async function seedDemoData(existingPrisma?: PrismaClient): Promise<{ suc
     });
     log(`   📍 Touchpoint Card active: /tap/${genzCard.urlSlug} (${genzCard.shortCode})`);
 
-    // 4. Seed Demo Users for Login
-    const demoPasswordHash = await bcrypt.hash("Admin@123456", 10);
-    await prisma.user.upsert({
-      where: { email: "owner@artisanbakery.com" },
-      update: {
-        name: "Elena Rostova",
-        role: "OWNER",
-        password: demoPasswordHash,
-        tenantId: artisanTenant.id,
-      },
-      create: {
-        id: "67a2bee0-baf2-4d2e-93e0-824fb10dda27",
-        email: "owner@artisanbakery.com",
-        name: "Elena Rostova",
-        password: demoPasswordHash,
-        role: "OWNER",
-        tenantId: artisanTenant.id,
-      },
-    });
+    // 4. Seed Demo Users for Login — password comes from DEMO_USER_PASSWORD only, and an
+    // existing user's password is never reset (a public default would let anyone sign in).
+    const demoPassword = process.env.DEMO_USER_PASSWORD;
+    if (demoPassword && demoPassword.length >= 10) {
+      const demoPasswordHash = await bcrypt.hash(demoPassword, 10);
+      await prisma.user.upsert({
+        where: { email: "owner@artisanbakery.com" },
+        update: {},
+        create: {
+          id: "67a2bee0-baf2-4d2e-93e0-824fb10dda27",
+          email: "owner@artisanbakery.com",
+          name: "Elena Rostova",
+          password: demoPasswordHash,
+          role: "OWNER",
+          tenantId: artisanTenant.id,
+        },
+      });
 
-    await prisma.user.upsert({
-      where: { email: "owner@genzsports.com" },
-      update: {
-        name: "Genz Sports Owner",
-        role: "OWNER",
-        password: demoPasswordHash,
-        tenantId: genzTenant.id,
-      },
-      create: {
-        id: "83f51844-2f62-48c1-b75c-f59775b0dfb0",
-        email: "owner@genzsports.com",
-        name: "Genz Sports Owner",
-        password: demoPasswordHash,
-        role: "OWNER",
-        tenantId: genzTenant.id,
-      },
-    });
-    log("✅ Demo login users verified: owner@artisanbakery.com / owner@genzsports.com (Password: Admin@123456)");
+      await prisma.user.upsert({
+        where: { email: "owner@genzsports.com" },
+        update: {},
+        create: {
+          id: "83f51844-2f62-48c1-b75c-f59775b0dfb0",
+          email: "owner@genzsports.com",
+          name: "Genz Sports Owner",
+          password: demoPasswordHash,
+          role: "OWNER",
+          tenantId: genzTenant.id,
+        },
+      });
+      log("✅ Demo login users ensured: owner@artisanbakery.com / owner@genzsports.com (password from DEMO_USER_PASSWORD)");
+    } else {
+      log("⚠️ DEMO_USER_PASSWORD (min 10 chars) not set — skipped demo login users.");
+    }
 
     // 5. Seed Initial Tap Events if empty so charts are lively
     const existingEvents = await prisma.tapEvent.count({

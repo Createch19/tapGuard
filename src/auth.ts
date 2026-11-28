@@ -80,8 +80,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   session: {
     strategy: "jwt",
   },
-  secret:
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    "tapgenie-super-secret-jwt-key-2026-production-ready",
+  // No built-in fallback: a default secret in this public repo would let anyone forge logins.
+  // Auth.js refuses to run in production without one, so a missing env var fails loudly.
+  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET,
 });

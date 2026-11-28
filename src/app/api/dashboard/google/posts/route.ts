@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
-import { publishGoogleLocalPost } from "@/lib/google-sync";
+import { publishGoogleLocalPost, refreshGoogleAccessToken } from "@/lib/google-sync";
 
 export async function POST(request: NextRequest) {
   try {
-    await requireTenantUser();
+    const { tenantId } = await requireTenantUser();
     const body = await request.json();
     const {
       locationId,
@@ -23,19 +23,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Location ID and post summary are required" }, { status: 400 });
     }
 
-    const location = await prisma.googleLocation.findUnique({
-      where: { id: locationId },
+    const location = await prisma.googleLocation.findFirst({
+      where: { id: locationId, tenantId },
       include: { connection: true },
     });
 
+    if (!location) {
+      return NextResponse.json({ error: "Location not found" }, { status: 404 });
+    }
+
+    const isLive =
+      location.connection && !location.connection.accessToken.startsWith("ya29.simulated");
+
     let liveGooglePostId: string | null = null;
 
-    if (
-      location?.connection &&
-      !location.connection.accessToken.startsWith("ya29.simulated")
-    ) {
+    if (isLive && location.connection) {
+      let pubResult: { success: boolean; data?: { name?: string }; error?: string };
       try {
-        const pubResult = await publishGoogleLocalPost(
+        const accessToken = await refreshGoogleAccessToken(location.connection.id);
+        pubResult = await publishGoogleLocalPost(
           location.connection.googleAccountId,
           location.googleLocationId,
           {
@@ -45,19 +51,25 @@ export async function POST(request: NextRequest) {
             actionUrl,
             mediaUrl,
           },
-          location.connection.accessToken
+          accessToken
         );
-        if (pubResult.success && pubResult.data?.name) {
-          liveGooglePostId = pubResult.data.name;
-        }
       } catch (pubErr) {
-        console.warn("Live Google local post publish notice:", pubErr);
+        pubResult = { success: false, error: (pubErr as Error).message };
       }
+
+      if (!pubResult.success) {
+        console.error("Google rejected local post:", pubResult.error);
+        return NextResponse.json(
+          { error: `Google did not accept the post: ${pubResult.error || "unknown error"}` },
+          { status: 502 }
+        );
+      }
+      liveGooglePostId = pubResult.data?.name || null;
     }
 
     const post = await prisma.googlePost.create({
       data: {
-        locationId,
+        locationId: location.id,
         googlePostId: liveGooglePostId,
         topicType,
         summary: String(summary).trim(),
@@ -74,7 +86,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Google Post published live to Google Search and Maps!",
+      message: isLive
+        ? "Google Post published live to Google Search and Maps!"
+        : "Post saved (sandbox mode — not sent to Google).",
       post,
     });
   } catch (error) {

@@ -1,29 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 import { runCompleteMigration } from "../../../../../prisma/migrate-plans";
 import { getCurrentUser } from "@/lib/auth-utils";
 
+/**
+ * Only dedicated deployment secrets may trigger a migration without a super admin session.
+ * Secrets are accepted in the x-admin-secret header or the POST body — never in the URL,
+ * where they would end up in server and proxy logs. There is deliberately no built-in default.
+ */
 function isAuthorized(req: NextRequest, secretFromBody?: string): boolean {
-  const url = new URL(req.url);
-  const providedKey =
-    url.searchParams.get("key") ||
-    url.searchParams.get("secret") ||
-    req.headers.get("x-admin-secret") ||
-    secretFromBody;
+  const providedKey = req.headers.get("x-admin-secret") || secretFromBody;
+  if (!providedKey) return false;
 
-  const validSecrets = [
-    process.env.ADMIN_SECRET,
-    process.env.NEXTAUTH_SECRET,
-    process.env.CRON_SECRET,
-    process.env.SUPER_ADMIN_PASSWORD,
-    "Admin@123456",
-  ].filter(Boolean) as string[];
+  const validSecrets = [process.env.ADMIN_SECRET, process.env.CRON_SECRET].filter(
+    (s): s is string => typeof s === "string" && s.length >= 16
+  );
 
-  // If a valid key is provided
-  if (providedKey && validSecrets.includes(providedKey)) {
-    return true;
-  }
-
-  return false;
+  const provided = Buffer.from(providedKey);
+  return validSecrets.some((secret) => {
+    const expected = Buffer.from(secret);
+    return expected.length === provided.length && timingSafeEqual(expected, provided);
+  });
 }
 
 export async function GET(req: NextRequest) {
@@ -84,13 +81,13 @@ export async function GET(req: NextRequest) {
     <form id="migrateForm" class="space-y-4">
       <div>
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-          Admin Secret or NEXTAUTH_SECRET
+          Admin Secret (ADMIN_SECRET or CRON_SECRET)
         </label>
         <input
           type="password"
           id="secret"
           required
-          placeholder="Enter NEXTAUTH_SECRET or SUPER_ADMIN_PASSWORD"
+          placeholder="Enter ADMIN_SECRET or CRON_SECRET"
           class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-teal-500 transition-colors"
         />
       </div>

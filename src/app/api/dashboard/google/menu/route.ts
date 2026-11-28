@@ -20,8 +20,8 @@ export async function POST(request: NextRequest) {
     } = body;
 
     if (action === "toggle_stock") {
-      const item = await prisma.googleMenuItem.findUnique({
-        where: { id: itemId },
+      const item = await prisma.googleMenuItem.findFirst({
+        where: { id: itemId, section: { location: { tenantId } } },
       });
 
       if (!item) {
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: `Updated stock: ${updated.name} is now ${updated.isAvailable ? "In Stock" : "Out of Stock"} on Google Maps!`,
+        message: `Updated stock: ${updated.name} is now ${updated.isAvailable ? "In Stock" : "Out of Stock"}.`,
         item: updated,
       });
     }
@@ -77,6 +77,16 @@ export async function POST(request: NextRequest) {
       }
 
       let targetSectionId = sectionId;
+
+      if (targetSectionId) {
+        const ownedSection = await prisma.googleMenuSection.findFirst({
+          where: { id: targetSectionId, location: { tenantId } },
+          select: { id: true },
+        });
+        if (!ownedSection) {
+          return NextResponse.json({ error: "Menu section not found" }, { status: 404 });
+        }
+      }
 
       if (!targetSectionId || targetSectionId === "") {
         const location = await prisma.googleLocation.findFirst({
@@ -131,7 +141,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "New menu item pushed to Google Structured Menu!",
+        message: "Menu item added to your TapGenie menu.",
         item: newItem,
         sectionId: targetSectionId,
       });
@@ -142,13 +152,16 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "itemId is required" }, { status: 400 });
       }
 
-      await prisma.googleMenuItem.delete({
-        where: { id: itemId },
+      const deleted = await prisma.googleMenuItem.deleteMany({
+        where: { id: itemId, section: { location: { tenantId } } },
       });
+      if (deleted.count === 0) {
+        return NextResponse.json({ error: "Menu item not found" }, { status: 404 });
+      }
 
       return NextResponse.json({
         success: true,
-        message: "Menu item removed from Google listing.",
+        message: "Menu item removed from your TapGenie menu.",
       });
     }
 

@@ -166,7 +166,7 @@ export async function getTenantGoogleHubData(tenantId: string): Promise<GoogleHu
     geminiConfig = await prisma.tenantGeminiConfig.create({
       data: {
         tenantId,
-        model: "gemini-1.5-flash",
+        model: "gemini-3.5-flash",
         brandTone: "WARM",
         knowledgeBase: `Store Ground Truth for ${tenant.name}:
 - Atmosphere: Welcoming local venue with high-quality offerings and prompt service.

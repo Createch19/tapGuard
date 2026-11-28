@@ -174,19 +174,11 @@ export async function GET(request: NextRequest) {
       postalCode: "",
     };
     const defaultCategory = tenant.businessType || "Business";
-    const defaultHours = {
-      monday: { open: "08:00", close: "22:00" },
-      tuesday: { open: "08:00", close: "22:00" },
-      wednesday: { open: "08:00", close: "22:00" },
-      thursday: { open: "08:00", close: "22:00" },
-      friday: { open: "08:00", close: "23:00" },
-      saturday: { open: "08:00", close: "23:30" },
-      sunday: { open: "08:30", close: "22:30" },
-    };
-    const defaultSpecialHours = [
-      { date: "2026-11-01", open: "10:00", close: "20:00", note: "Festival Special" },
-      { date: "2026-12-25", open: "09:00", close: "23:00", note: "Christmas Holiday" },
-    ];
+    // Hours start empty; the sync below fills in the business's real hours from Google.
+    // (Made-up defaults here could later be published to the real listing.)
+    const defaultHours = {};
+    const defaultSpecialHours: string[] = [];
+    const websiteUri = (primaryRealLoc as { websiteUri?: string } | undefined)?.websiteUri || null;
     const coordinatesLat = primaryRealLoc?.latlng?.latitude || 0;
     const coordinatesLng = primaryRealLoc?.latlng?.longitude || 0;
 
@@ -195,6 +187,13 @@ export async function GET(request: NextRequest) {
     // Upsert GoogleProfileConnection
     let connection = tenant.googleConnection;
 
+    // Without a refresh token the connection dies when the 1-hour access token expires.
+    // Google normally sends one because we request access_type=offline with prompt=consent.
+    if (!tokens.refresh_token && !connection) {
+      settingsUrl.searchParams.set("error", "missing_refresh_token");
+      return NextResponse.redirect(settingsUrl.toString());
+    }
+
     if (!connection) {
       connection = await prisma.googleProfileConnection.create({
         data: {
@@ -202,7 +201,7 @@ export async function GET(request: NextRequest) {
           googleAccountId,
           accountName,
           accessToken: tokens.access_token,
-          refreshToken: tokens.refresh_token || "1//persisted_live_refresh_token",
+          refreshToken: tokens.refresh_token,
           tokenExpiresAt: expiresAt,
           scope: tokens.scope || GOOGLE_SCOPES,
           connectedEmail,
@@ -219,7 +218,7 @@ export async function GET(request: NextRequest) {
           googleLocationId: locationId,
           title: locationTitle,
           primaryPhone: locationPhone,
-          websiteUri: tenant.googleReviewUrl || "https://creaitechnology.com",
+          websiteUri,
           addressJson,
           coordinatesLat,
           coordinatesLng,
@@ -255,7 +254,6 @@ export async function GET(request: NextRequest) {
             primaryPhone: locationPhone,
             primaryCategory: defaultCategory,
             addressJson,
-            regularHoursJson: defaultHours,
             coordinatesLat,
             coordinatesLng,
           },
@@ -268,7 +266,7 @@ export async function GET(request: NextRequest) {
             googleLocationId: locationId,
             title: locationTitle,
             primaryPhone: locationPhone,
-            websiteUri: tenant.googleReviewUrl || "https://creaitechnology.com",
+            websiteUri,
             addressJson,
             coordinatesLat,
             coordinatesLng,

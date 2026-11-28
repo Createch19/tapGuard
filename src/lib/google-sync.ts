@@ -215,10 +215,22 @@ export function getGoogleOAuthRedirectUri(reqOrHeaders?: Request | NextRequest |
 }
 
 /**
+ * Secret used to sign the OAuth state. There is deliberately no built-in fallback:
+ * a default in this public repo would let anyone forge a state for any tenant.
+ */
+function getOAuthStateSecret(): string {
+  const secret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!secret) {
+    throw new Error("AUTH_SECRET or NEXTAUTH_SECRET must be set to sign Google OAuth state.");
+  }
+  return secret;
+}
+
+/**
  * Generate secure state token for OAuth CSRF protection
  */
 export function generateOAuthState(tenantId: string): string {
-  const secret = process.env.NEXTAUTH_SECRET || "tapgenie-oauth-state-secret";
+  const secret = getOAuthStateSecret();
   const timestamp = Date.now();
   const payload = JSON.stringify({ tenantId, timestamp });
   const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
@@ -230,7 +242,7 @@ export function generateOAuthState(tenantId: string): string {
  */
 export function verifyOAuthState(stateStr: string): { tenantId: string } | null {
   try {
-    const secret = process.env.NEXTAUTH_SECRET || "tapgenie-oauth-state-secret";
+    const secret = getOAuthStateSecret();
     const decoded = JSON.parse(Buffer.from(stateStr, "base64url").toString("utf8"));
     const { payload, hmac } = decoded;
     const expectedHmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
@@ -335,6 +347,22 @@ export async function exchangeCodeForTokens(
 /**
  * Refresh an expired Google access token
  */
+/**
+ * Thrown when Google will no longer accept the stored refresh token (expired, revoked, or issued
+ * to a different OAuth client). Only the business owner reconnecting Google can fix this.
+ */
+export class GoogleReauthRequiredError extends Error {
+  readonly code = "GOOGLE_REAUTH_REQUIRED";
+  constructor(message: string, readonly googleError?: string) {
+    super(message);
+    this.name = "GoogleReauthRequiredError";
+  }
+}
+
+export function isGoogleReauthRequiredError(err: unknown): err is GoogleReauthRequiredError {
+  return (err as { code?: string } | null)?.code === "GOOGLE_REAUTH_REQUIRED";
+}
+
 export async function refreshGoogleAccessToken(connectionId: string): Promise<string> {
   const connection = await prisma.googleProfileConnection.findUnique({
     where: { id: connectionId },
@@ -387,10 +415,29 @@ export async function refreshGoogleAccessToken(connectionId: string): Promise<st
     }),
   });
 
-  const json = await res.json();
+  const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     console.error("Google token refresh failed:", JSON.stringify(json));
-    throw new Error(json.error_description || "Failed to refresh Google token");
+    if (json.error === "invalid_grant") {
+      // Most common cause: the Google Cloud app is in "Testing" mode, where Google expires
+      // refresh tokens after 7 days. Also happens when the owner removes TapGenie's access.
+      throw new GoogleReauthRequiredError(
+        'Google access for this business has expired or was removed. Click "Reconnect Google" and sign in again.',
+        json.error
+      );
+    }
+    if (json.error === "unauthorized_client" || json.error === "invalid_client") {
+      throw new GoogleReauthRequiredError(
+        "This Google connection was made with different Google app credentials than the ones configured now. " +
+          'Click "Reconnect Google" and sign in again.',
+        json.error
+      );
+    }
+    throw new Error(
+      `Google token refresh failed: ${json.error || res.status}${
+        json.error_description ? ` (${json.error_description})` : ""
+      }`
+    );
   }
 
   const expiresAt = new Date(Date.now() + json.expires_in * 1000);
@@ -1081,6 +1128,45 @@ export async function publishGoogleReviewReply(
 }
 
 /**
+ * Upload a photo (by public URL) to a location's Google Business Profile via the v4 media API.
+ * Google fetches the image from sourceUrl, so it must be publicly reachable (JPG/PNG).
+ */
+export async function publishGoogleMediaPhoto(
+  accountName: string,
+  locationName: string,
+  sourceUrl: string,
+  category: string,
+  accessToken: string
+): Promise<{ success: boolean; data?: { name?: string; googleUrl?: string; thumbnailUrl?: string }; error?: string }> {
+  try {
+    const acc = normalizeAccountName(accountName);
+    const loc = normalizeLocationName(locationName);
+    const url = `https://mybusiness.googleapis.com/v4/${acc}/${loc}/media`;
+
+    const res = await googleApiFetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        mediaFormat: "PHOTO",
+        locationAssociation: { category: category || "ADDITIONAL" },
+        sourceUrl,
+      }),
+    });
+
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { success: false, error: json.error?.message || `Google API error: status ${res.status}` };
+    }
+    return { success: true, data: json };
+  } catch (err) {
+    return { success: false, error: (err as Error).message };
+  }
+}
+
+/**
  * Publish Local Post directly to Google Business Profile v4 API
  */
 export async function publishGoogleLocalPost(
@@ -1363,30 +1449,13 @@ export async function syncGoogleBusinessData(tenantId: string): Promise<{
         tenantId,
         googleLocationId: tenant.googleLocationId || `locations/${Date.now()}`,
         title: connection.accountName || `${tenant.name} (Main Branch)`,
-        primaryPhone: "+91 98450 12345",
-        websiteUri: tenant.googleReviewUrl || "https://creaitechnology.com",
-        addressJson: {
-          addressLines: ["Main Street"],
-          locality: "City Center",
-          administrativeArea: "State",
-          postalCode: "600001",
-        },
-        coordinatesLat: 12.9716,
-        coordinatesLng: 77.5946,
+        // No made-up phone, address or hours: the live sync below fills in real values.
+        primaryPhone: null,
+        websiteUri: null,
+        addressJson: {},
         primaryCategory: tenant.businessType || "Business",
-        regularHoursJson: {
-          monday: { open: "08:00", close: "22:00" },
-          tuesday: { open: "08:00", close: "22:00" },
-          wednesday: { open: "08:00", close: "22:00" },
-          thursday: { open: "08:00", close: "22:00" },
-          friday: { open: "08:00", close: "23:00" },
-          saturday: { open: "08:00", close: "23:30" },
-          sunday: { open: "08:30", close: "22:30" },
-        },
-        specialHoursJson: [
-          { date: "2026-11-01", open: "10:00", close: "20:00", note: "Festival Hours" },
-          { date: "2026-12-25", open: "09:00", close: "23:00", note: "Holiday Special" },
-        ],
+        regularHoursJson: {},
+        specialHoursJson: [],
         isPrimaryBranch: true,
       },
     });

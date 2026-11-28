@@ -20,8 +20,8 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "generate_reply") {
-      const review = await prisma.googleReview.findUnique({
-        where: { id: reviewId },
+      const review = await prisma.googleReview.findFirst({
+        where: { id: reviewId, location: { tenantId } },
       });
 
       if (!review) {
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
         knowledgeBase: tenant.geminiConfig?.knowledgeBase,
         customPersona: tenant.geminiConfig?.customPersona,
         apiKey: tenant.geminiConfig?.customApiKey || process.env.GEMINI_API_KEY,
-        model: tenant.geminiConfig?.model || "gemini-1.5-flash",
+        model: tenant.geminiConfig?.model || "gemini-3.5-flash",
       });
 
       // Save draft to review
@@ -59,8 +59,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Reply text is required" }, { status: 400 });
       }
 
-      const review = await prisma.googleReview.findUnique({
-        where: { id: reviewId },
+      const review = await prisma.googleReview.findFirst({
+        where: { id: reviewId, location: { tenantId } },
         include: {
           location: {
             include: { connection: true },

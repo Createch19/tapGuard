@@ -93,6 +93,11 @@ function describeGoogleConnectError(code: string, detail: string | null, email: 
         "Google rejected the Business Profile request, so the connection was not saved." +
         (detail ? `\n\nDetails: ${detail}` : "")
       );
+    case "missing_refresh_token":
+      return (
+        "Google did not return offline access, so the connection would stop working after an hour.\n\n" +
+        "Remove TapGenie at myaccount.google.com/permissions, then click Connect again."
+      );
     case "access_denied":
       return "Google sign-in was cancelled, so nothing was connected.";
     default:
