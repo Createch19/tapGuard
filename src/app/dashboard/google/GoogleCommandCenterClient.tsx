@@ -58,6 +58,8 @@ import { GoogleHubData } from "@/lib/google-business";
 import ProfileAuditView from "@/components/dashboard/google/ProfileAuditView";
 import ProfileEditorView from "@/components/dashboard/google/ProfileEditorView";
 import CompetitorRadarView from "@/components/dashboard/google/CompetitorRadarView";
+import SocialCalendarView from "@/components/dashboard/google/SocialCalendarView";
+import { formatDate, formatTime, formatNumber } from "@/lib/format-date";
 
 interface GoogleCommandCenterProps {
   tenant: {
@@ -1096,7 +1098,7 @@ export default function GoogleCommandCenterClient({
                 </div>
                 {healthData && (
                   <span className="text-[10px] font-mono text-slate-400">
-                    Checked {new Date(healthData.checkedAt).toLocaleTimeString()}
+                    Checked {formatTime(healthData.checkedAt)}
                   </span>
                 )}
               </div>
@@ -1312,7 +1314,7 @@ export default function GoogleCommandCenterClient({
               <MessageSquare className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black text-slate-900">{totalReviewsCount.toLocaleString()}</div>
+          <div className="text-3xl font-black text-slate-900">{formatNumber(totalReviewsCount)}</div>
           <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
             {totalReviewsCount > 0 ? (
               <>
@@ -1386,7 +1388,7 @@ export default function GoogleCommandCenterClient({
           { id: "qa", label: "Maps Q&A", icon: HelpCircle, badge: unansweredQACount },
           { id: "menu", label: "Live Menu & Stock", icon: UtensilsCrossed },
           { id: "hours", label: "Store Hours", icon: Clock },
-          { id: "posts", label: "Google Posts", icon: Send },
+          { id: "posts", label: "Posts & Calendar", icon: Send },
           { id: "photos", label: "Photo Showcase", icon: Camera },
           { id: "analytics", label: "Search Analytics", icon: BarChart3 },
           { id: "settings", label: "Gemini & Account Settings", icon: Sparkles },
@@ -1546,7 +1548,7 @@ export default function GoogleCommandCenterClient({
                                   </span>
                                 </div>
                                 <span className="text-[11px] text-slate-400">
-                                  {new Date(rev.reviewCreatedAt).toLocaleDateString()}
+                                  {formatDate(rev.reviewCreatedAt)}
                                 </span>
                               </div>
                             </div>
@@ -1575,7 +1577,7 @@ export default function GoogleCommandCenterClient({
                               <Store className="w-3.5 h-3.5 text-teal-600" />
                               <span>Response from the owner</span>
                               <span className="text-[10px] text-slate-400 font-normal">
-                                ({rev.replyUpdatedAt ? new Date(rev.replyUpdatedAt).toLocaleDateString() : "Live"})
+                                ({rev.replyUpdatedAt ? formatDate(rev.replyUpdatedAt) : "Live"})
                               </span>
                             </div>
                             <p className="text-slate-600 leading-relaxed">{rev.replyComment}</p>
@@ -1700,7 +1702,7 @@ export default function GoogleCommandCenterClient({
                                 {q.authorName}
                               </span>
                               <span className="text-[11px] text-slate-400">
-                                · asked {new Date(q.questionCreatedAt).toLocaleDateString()}
+                                · asked {formatDate(q.questionCreatedAt)}
                               </span>
                               <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">
                                 ▲ {q.upvoteCount} upvotes
@@ -2001,14 +2003,17 @@ export default function GoogleCommandCenterClient({
 
           {/* TAB 5: GOOGLE POSTS */}
           {activeTab === "posts" && (
+            <SocialCalendarView key={activeLocation?.id || "primary"} locationId={activeLocation?.id} />
+          )}
+          {activeTab === "posts" && (
             <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-6 space-y-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
                   <h2 className="text-lg font-black text-slate-900">
-                    Google Posts, Offers & Announcements
+                    Live Google Posts
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Publish rich promotional cards directly onto your Google Search knowledge panel
+                    Posts already on your Google profile. Use &quot;Create Google Post&quot; to publish one immediately.
                   </p>
                 </div>
                 <button
@@ -2060,7 +2065,7 @@ export default function GoogleCommandCenterClient({
                             {post.topicType}
                           </span>
                           <span className="text-[11px] text-slate-400">
-                            {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString() : "Draft"}
+                            {post.publishedAt ? formatDate(post.publishedAt) : "Draft"}
                           </span>
                         </div>
 
@@ -2553,7 +2558,7 @@ export default function GoogleCommandCenterClient({
                     <div className="flex text-amber-400 text-[10px]">
                       {renderStars(averageRatingNum)}
                     </div>
-                    <span className="text-slate-400">({totalReviewsCount.toLocaleString()})</span>
+                    <span className="text-slate-400">({formatNumber(totalReviewsCount)})</span>
                     <span className="text-slate-400">·</span>
                     <span className="text-slate-600 font-semibold">{tenant.businessType}</span>
                   </div>

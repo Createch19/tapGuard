@@ -37,6 +37,7 @@ export async function computeProfileAuditScore(locationId: string, tenantId: str
         orderBy: { createdAt: "desc" },
       },
       posts: {
+        where: { status: "PUBLISHED" },
         select: { id: true, publishedAt: true, createdAt: true },
         orderBy: { createdAt: "desc" },
       },

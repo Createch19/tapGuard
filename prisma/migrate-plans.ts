@@ -161,6 +161,40 @@ export async function runCompleteMigration(): Promise<{ success: boolean; logs: 
       );
       CREATE INDEX IF NOT EXISTS "profile_audit_scores_location_id_audited_at_idx" ON "profile_audit_scores"("location_id", "audited_at");
       CREATE INDEX IF NOT EXISTS "profile_audit_scores_tenant_id_audited_at_idx" ON "profile_audit_scores"("tenant_id", "audited_at");
+
+      ALTER TABLE IF EXISTS google_posts
+        ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'MANUAL',
+        ADD COLUMN IF NOT EXISTS scheduled_at TIMESTAMP(3),
+        ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS error_message TEXT,
+        ADD COLUMN IF NOT EXISTS search_url TEXT;
+      CREATE INDEX IF NOT EXISTS "google_posts_status_scheduled_at_idx" ON "google_posts"("status", "scheduled_at");
+      CREATE INDEX IF NOT EXISTS "google_posts_location_id_scheduled_at_idx" ON "google_posts"("location_id", "scheduled_at");
+
+      CREATE TABLE IF NOT EXISTS "google_auto_post_settings" (
+        "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+        "location_id" UUID NOT NULL,
+        "tenant_id" UUID NOT NULL,
+        "enabled" BOOLEAN NOT NULL DEFAULT false,
+        "posts_per_week" INTEGER NOT NULL DEFAULT 3,
+        "post_days" TEXT[] DEFAULT ARRAY['MON', 'WED', 'FRI']::TEXT[],
+        "post_time" TEXT NOT NULL DEFAULT '10:00',
+        "require_approval" BOOLEAN NOT NULL DEFAULT true,
+        "topics" TEXT[] DEFAULT ARRAY['PRODUCT', 'OFFER', 'TIP', 'FESTIVAL']::TEXT[],
+        "call_to_action" TEXT,
+        "action_url" TEXT,
+        "use_own_photos" BOOLEAN NOT NULL DEFAULT true,
+        "extra_instructions" TEXT,
+        "last_generated_week" TEXT,
+        "last_error" TEXT,
+        "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "google_auto_post_settings_pkey" PRIMARY KEY ("id"),
+        CONSTRAINT "google_auto_post_settings_location_id_fkey" FOREIGN KEY ("location_id")
+          REFERENCES "google_locations"("id") ON DELETE CASCADE ON UPDATE CASCADE
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS "google_auto_post_settings_location_id_key" ON "google_auto_post_settings"("location_id");
+      CREATE INDEX IF NOT EXISTS "google_auto_post_settings_enabled_idx" ON "google_auto_post_settings"("enabled");
     `);
     log("✅ Checked and created required columns on tenants, cards, plan_configs, and audit scores.");
 

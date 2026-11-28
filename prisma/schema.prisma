@@ -546,6 +546,7 @@ model GoogleLocation {
   mediaItems         GoogleMediaItem[]
   performanceDaily   GooglePerformanceDaily[]
   auditScores        ProfileAuditScore[]
+  autoPostSetting    GoogleAutoPostSetting?
 
   @@map("google_locations")
 }
@@ -666,14 +667,56 @@ model GooglePost {
   termsConditions String?        @map("terms_conditions") @db.Text
   startDate       DateTime?      @map("start_date")
   endDate         DateTime?      @map("end_date")
+  /// DRAFT, GENERATED (AI draft awaiting approval), APPROVED (waiting for scheduledAt),
+  /// PUBLISHING, PUBLISHED or FAILED.
   status          String         @default("DRAFT")
+  /// MANUAL (owner wrote it) or AUTO (weekly AI draft).
+  source          String         @default("MANUAL")
+  scheduledAt     DateTime?      @map("scheduled_at")
+  attempts        Int            @default(0)
+  errorMessage    String?        @map("error_message") @db.Text
+  /// Link to the live post on Google, returned by Google when it is published.
+  searchUrl       String?        @map("search_url")
   publishedAt     DateTime?      @map("published_at")
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @updatedAt @map("updated_at")
 
   location        GoogleLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
+  @@index([status, scheduledAt])
+  @@index([locationId, scheduledAt])
   @@map("google_posts")
+}
+
+// ─── Automatic Weekly Google Posts ───────────────────────
+
+model GoogleAutoPostSetting {
+  id                String         @id @default(uuid()) @db.Uuid
+  locationId        String         @unique @map("location_id") @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  enabled           Boolean        @default(false)
+  postsPerWeek      Int            @default(3) @map("posts_per_week")
+  /// Weekdays to post on: MON, TUE, WED, THU, FRI, SAT, SUN.
+  postDays          String[]       @default(["MON", "WED", "FRI"]) @map("post_days")
+  /// Time of day in India time (Asia/Kolkata), "HH:MM".
+  postTime          String         @default("10:00") @map("post_time")
+  requireApproval   Boolean        @default(true) @map("require_approval")
+  /// OFFER, PRODUCT, TIP, UPDATE, FESTIVAL.
+  topics            String[]       @default(["PRODUCT", "OFFER", "TIP", "FESTIVAL"])
+  callToAction      String?        @map("call_to_action")
+  actionUrl         String?        @map("action_url")
+  useOwnPhotos      Boolean        @default(true) @map("use_own_photos")
+  extraInstructions String?        @map("extra_instructions") @db.Text
+  /// Monday (YYYY-MM-DD, India time) of the latest week drafts were written for.
+  lastGeneratedWeek String?        @map("last_generated_week")
+  lastError         String?        @map("last_error") @db.Text
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  location          GoogleLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([enabled])
+  @@map("google_auto_post_settings")
 }
 
 // ─── Media & Photo Management ────────────────────────────

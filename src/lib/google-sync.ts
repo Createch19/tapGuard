@@ -1600,6 +1600,10 @@ export async function syncGoogleBusinessData(tenantId: string): Promise<{
           await prisma.googlePost.deleteMany({
             where: {
               locationId: primaryLoc.id,
+              // Only clear old sample posts. Scheduled and draft posts (no Google ID yet) must survive a sync.
+              status: "PUBLISHED",
+              source: "MANUAL",
+              scheduledAt: null,
               OR: [
                 { googlePostId: { startsWith: "post_" } },
                 { googlePostId: null },
