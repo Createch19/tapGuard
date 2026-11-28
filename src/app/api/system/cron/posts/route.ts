@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 import { runAutoPostCycle } from "@/lib/auto-posts";
+import { runGrowthMaintenance } from "@/lib/growth-jobs";
 
 export const dynamic = "force-dynamic";
 // Writing drafts calls Gemini for several locations, which can take a while.
@@ -8,7 +9,7 @@ export const maxDuration = 300;
 
 /**
  * Called by a scheduler (e.g. a Coolify Scheduled Task) every 15 minutes.
- * Publishes due Google posts and writes weekly drafts.
+ * Publishes due Google posts, writes weekly drafts, syncs Google data daily and records weekly profile scores.
  * Requires CRON_SECRET (16+ characters) in the x-cron-secret header or as a Bearer token.
  */
 function isAuthorized(req: NextRequest): boolean {
@@ -27,11 +28,24 @@ export async function POST(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  // Each job runs on its own, so a problem in one never stops the other.
+  let posts: Awaited<ReturnType<typeof runAutoPostCycle>> | null = null;
+  let growth: Awaited<ReturnType<typeof runGrowthMaintenance>> | null = null;
+  const errors: string[] = [];
   try {
-    const result = await runAutoPostCycle();
-    return NextResponse.json({ success: true, ...result });
+    posts = await runAutoPostCycle();
   } catch (err) {
-    console.error("[cron/posts] failed:", err);
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+    console.error("[cron/posts] post cycle failed:", err);
+    errors.push(`posts: ${(err as Error).message}`);
   }
+  try {
+    growth = await runGrowthMaintenance();
+  } catch (err) {
+    console.error("[cron/posts] growth maintenance failed:", err);
+    errors.push(`growth: ${(err as Error).message}`);
+  }
+  return NextResponse.json(
+    { success: errors.length === 0, ...(posts || {}), growth, jobErrors: errors },
+    { status: errors.length === 0 ? 200 : 500 }
+  );
 }

@@ -1369,8 +1369,13 @@ export default function GoogleCommandCenterClient({
           </div>
           <div className="text-3xl font-black text-slate-900">{monthlyImpressionsFormatted}</div>
           <div className="text-xs font-semibold mt-1">
-            {monthlyImpressionsRaw > 0 ? (
-              <span className="text-emerald-600">+{impressionsTrend}% from previous month</span>
+            {monthlyImpressionsRaw > 0 && impressionsTrend !== 0 ? (
+              <span className={impressionsTrend > 0 ? "text-emerald-600" : "text-rose-600"}>
+                {impressionsTrend > 0 ? "+" : ""}
+                {impressionsTrend}% vs previous 30 days
+              </span>
+            ) : monthlyImpressionsRaw > 0 ? (
+              <span className="text-slate-400 font-normal">Last 30 days</span>
             ) : (
               <span className="text-slate-400 font-normal">Google Performance API metrics</span>
             )}

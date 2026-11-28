@@ -991,7 +991,8 @@ export async function fetchGoogleLocalPosts(
  */
 export async function fetchGooglePerformanceMetrics(
   locationName: string,
-  accessToken: string
+  accessToken: string,
+  days = 30
 ): Promise<Array<{
   date: Date;
   searchImpressions: number;
@@ -1004,7 +1005,8 @@ export async function fetchGooglePerformanceMetrics(
   try {
     const loc = normalizeLocationName(locationName);
     const now = new Date();
-    const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000);
+    // Google keeps up to 18 months of daily metrics.
+    const thirtyDaysAgo = new Date(Date.now() - Math.min(Math.max(days, 1), 540) * 86400000);
 
     const metrics = [
       "BUSINESS_IMPRESSIONS_DESKTOP_MAPS",
@@ -1462,6 +1464,10 @@ export async function syncGoogleBusinessData(tenantId: string): Promise<{
   }
 
   const isLiveGoogleAccount = validToken && !validToken.startsWith("ya29.simulated");
+  // Read before this sync overwrites the diagnostic below.
+  const wasLiveBefore =
+    (primaryLoc.attributesJson as { syncDiagnostic?: { status?: string } } | null)?.syncDiagnostic?.status ===
+    "LIVE_CONNECTED";
 
   if (isLiveGoogleAccount) {
     // NOTE: Mock data purge is deferred to AFTER confirming the live API returns real data.
@@ -1624,9 +1630,13 @@ export async function syncGoogleBusinessData(tenantId: string): Promise<{
               ],
             },
           });
-          await prisma.googlePerformanceDaily.deleteMany({
-            where: { locationId: primaryLoc.id },
-          });
+          // Sample metrics are only cleared on the first live sync. After that the saved daily
+          // history is kept, so trends and month-on-month reports survive every re-sync.
+          if (!wasLiveBefore) {
+            await prisma.googlePerformanceDaily.deleteMany({
+              where: { locationId: primaryLoc.id },
+            });
+          }
 
           const realRegularHours = liveLoc.regularHours
             ? parseGoogleRegularHours(liveLoc.regularHours)
@@ -1796,7 +1806,8 @@ export async function syncGoogleBusinessData(tenantId: string): Promise<{
           }
 
           // Step 6: Fetch live performance metrics from Google
-          const perfMetrics = await fetchGooglePerformanceMetrics(liveLocName, validToken);
+          // 6 months, so the growth report has history even for a business that just connected.
+          const perfMetrics = await fetchGooglePerformanceMetrics(liveLocName, validToken, 180);
           if (perfMetrics && perfMetrics.length > 0) {
             for (const m of perfMetrics) {
               await prisma.googlePerformanceDaily.upsert({

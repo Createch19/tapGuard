@@ -145,7 +145,7 @@ export async function getTenantGoogleHubData(tenantId: string): Promise<GoogleHu
               },
               posts: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" } },
               mediaItems: { orderBy: { createdAt: "desc" } },
-              performanceDaily: { orderBy: { date: "asc" }, take: 30 },
+              performanceDaily: { orderBy: { date: "desc" }, take: 60 },
             },
           },
         },
@@ -244,7 +244,7 @@ export async function getTenantGoogleHubData(tenantId: string): Promise<GoogleHu
           },
           posts: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" } },
           mediaItems: { orderBy: { createdAt: "desc" } },
-          performanceDaily: { orderBy: { date: "asc" }, take: 30 },
+          performanceDaily: { orderBy: { date: "desc" }, take: 60 },
         },
       });
       if (reloaded) {
@@ -759,10 +759,17 @@ export async function seedInitialGoogleProfile(
 }
 
 function calculatePerformanceMetrics(
-  daily: any[],
+  rows: any[],
   businessName?: string,
   businessType?: string
 ) {
+  // Rows arrive newest first (up to 60 days): the latest 30 are "this period", the 30 before are for the trend.
+  const sorted = [...(rows || [])].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const daily = sorted.slice(-30);
+  const previous = sorted.slice(-60, -30);
+  const impressionsOf = (list: any[]) =>
+    list.reduce((acc, d) => acc + (d.searchImpressions || 0) + (d.mapsImpressions || 0), 0);
+  const previousImpressions = impressionsOf(previous);
   const cleanName = (businessName || "Business").toLowerCase();
   const cleanType = (businessType || "Store").toLowerCase();
 
@@ -813,7 +820,11 @@ function calculatePerformanceMetrics(
 
   return {
     monthlyImpressions: sumImpressions,
-    impressionsTrendPercent: sumImpressions > 0 ? 12.5 : 0,
+    // Real change against the previous 30 days; 0 when there is no earlier data to compare with.
+    impressionsTrendPercent:
+      previousImpressions > 0
+        ? Math.round(((sumImpressions - previousImpressions) / previousImpressions) * 1000) / 10
+        : 0,
     totalCalls,
     totalDirections,
     totalWebsiteClicks,
