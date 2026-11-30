@@ -837,3 +837,23 @@ model PlacesApiUsage {
   @@unique([month, tier])
   @@map("places_api_usage")
 }
+
+/// Admin-only sales demo audits of prospect businesses, from public Google Places data.
+model SalesAudit {
+  id            String   @id @default(uuid()) @db.Uuid
+  placeId       String   @map("place_id")
+  businessName  String   @map("business_name")
+  address       String?
+  category      String?
+  keywords      String[] @default([])
+  score         Int
+  /// Full report: checks, rankings, competitors.
+  resultJson    Json     @map("result_json")
+  createdById   String?  @map("created_by_id") @db.Uuid
+  createdByName String?  @map("created_by_name")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([placeId, createdAt])
+  @@index([createdAt])
+  @@map("sales_audits")
+}

@@ -249,6 +249,23 @@ export async function runCompleteMigration(): Promise<{ success: boolean; logs: 
         CONSTRAINT "places_api_usage_pkey" PRIMARY KEY ("id")
       );
       CREATE UNIQUE INDEX IF NOT EXISTS "places_api_usage_month_tier_key" ON "places_api_usage"("month", "tier");
+
+      CREATE TABLE IF NOT EXISTS "sales_audits" (
+        "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+        "place_id" TEXT NOT NULL,
+        "business_name" TEXT NOT NULL,
+        "address" TEXT,
+        "category" TEXT,
+        "keywords" TEXT[] DEFAULT ARRAY[]::TEXT[],
+        "score" INTEGER NOT NULL,
+        "result_json" JSONB NOT NULL,
+        "created_by_id" UUID,
+        "created_by_name" TEXT,
+        "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "sales_audits_pkey" PRIMARY KEY ("id")
+      );
+      CREATE INDEX IF NOT EXISTS "sales_audits_place_id_created_at_idx" ON "sales_audits"("place_id", "created_at");
+      CREATE INDEX IF NOT EXISTS "sales_audits_created_at_idx" ON "sales_audits"("created_at");
     `);
     log("✅ Checked and created required columns on tenants, cards, plan_configs, and audit scores.");
 

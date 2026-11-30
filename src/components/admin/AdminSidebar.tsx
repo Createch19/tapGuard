@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   ShieldAlert,
+  FileSearch,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -59,6 +60,11 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
       icon: PackagePlus,
     },
     {
+      name: "Sales Audit",
+      href: "/admin/sales-audit",
+      icon: FileSearch,
+    },
+    {
       name: "Platform Users",
       href: "/admin/users",
       icon: Users,
@@ -73,7 +79,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
   return (
     <>
       {/* Mobile Bar */}
-      <div className="lg:hidden flex items-center justify-between p-4 bg-slate-900 text-white sticky top-0 z-40">
+      <div className="lg:hidden print:hidden flex items-center justify-between p-4 bg-slate-900 text-white sticky top-0 z-40">
         <div className="flex items-center gap-2">
           <img src="/brand/tapgenie-icon.png" alt="TapGenie Logo" className="w-8 h-8 object-contain" />
           <div>
@@ -102,7 +108,7 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
 
       {/* Admin Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-col justify-between transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+        className={`print:hidden fixed top-0 bottom-0 left-0 z-50 w-64 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-col justify-between transition-transform duration-200 ease-in-out lg:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
