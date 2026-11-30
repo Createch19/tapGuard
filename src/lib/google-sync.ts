@@ -1303,6 +1303,36 @@ export interface ProfileFieldChanges {
   primaryPhone?: string;
   websiteUri?: string;
   serviceItems?: any[];
+  /** Secondary ("additional") Google categories. The primary category is never changed here. */
+  additionalCategories?: GoogleCategory[];
+}
+
+export interface GoogleCategory {
+  /** e.g. "categories/gcid:sporting_goods_store" */
+  name: string;
+  displayName: string;
+}
+
+export const MAX_ADDITIONAL_CATEGORIES = 9;
+export const GOOGLE_CATEGORY_NAME = /^categories\/gcid:[a-z0-9_]+$/;
+
+/** Searches Google's official Business Profile category list (free, needs the owner's token). */
+export async function searchGoogleCategories(term: string, accessToken: string): Promise<GoogleCategory[]> {
+  const params = new URLSearchParams({
+    regionCode: "IN",
+    languageCode: "en",
+    view: "BASIC",
+    pageSize: "20",
+    filter: `displayName=${term}`,
+  });
+  const res = await googleApiFetch(`https://mybusinessbusinessinformation.googleapis.com/v1/categories?${params}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json?.error?.message || `Google returned ${res.status} for category search`);
+  return ((json.categories || []) as Array<{ name?: string; displayName?: string }>)
+    .filter((c) => c.name && c.displayName)
+    .map((c) => ({ name: String(c.name), displayName: String(c.displayName) }));
 }
 
 /**
@@ -1377,6 +1407,30 @@ export async function patchGoogleProfileFields(
     if (typeof changes.serviceItems !== "undefined") {
       masks.push("serviceItems");
       body.serviceItems = Array.isArray(changes.serviceItems) ? changes.serviceItems : [];
+    }
+
+    if (typeof changes.additionalCategories !== "undefined") {
+      // Google replaces the whole "categories" field, so read the live primary category and send it back
+      // unchanged. Changing the primary category can trigger re-verification, so TapGenie never does it.
+      const curRes = await googleApiFetch(
+        `https://mybusinessbusinessinformation.googleapis.com/v1/${loc}?readMask=categories`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      const cur = await curRes.json().catch(() => ({}));
+      const primaryName: string | undefined = cur?.categories?.primaryCategory?.name;
+      if (!curRes.ok || !primaryName) {
+        return {
+          success: false,
+          error: cur?.error?.message || "Couldn't read your main category from Google. Set a main category on Google first.",
+        };
+      }
+      masks.push("categories");
+      body.categories = {
+        primaryCategory: { name: primaryName },
+        additionalCategories: (changes.additionalCategories || [])
+          .filter((c) => c.name !== primaryName)
+          .map((c) => ({ name: c.name })),
+      };
     }
 
     if (masks.length === 0) {

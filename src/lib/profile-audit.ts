@@ -191,7 +191,7 @@ export async function computeProfileAuditScore(locationId: string, tenantId: str
     score: hasServices ? 5 : 0,
     maxScore: 5,
     details: hasServices ? `${serviceItems.length} service item(s) listed` : "No individual services cataloged",
-    fixAction: hasServices ? undefined : "List specific services offered (e.g., Turf rental, Coaching sessions, Tournament hosting) in your profile.",
+    fixAction: hasServices ? undefined : "List the specific products or services you offer (your top 5–10) so Google can match you to more searches.",
   });
 
   // 9. Attributes (5 pts)

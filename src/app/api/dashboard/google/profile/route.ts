@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
-import { patchGoogleProfileFields, refreshGoogleAccessToken, type ProfileFieldChanges } from "@/lib/google-sync";
+import {
+  GOOGLE_CATEGORY_NAME,
+  MAX_ADDITIONAL_CATEGORIES,
+  patchGoogleProfileFields,
+  refreshGoogleAccessToken,
+  type GoogleCategory,
+  type ProfileFieldChanges,
+} from "@/lib/google-sync";
 import { computeProfileAuditScore } from "@/lib/profile-audit";
 
 export const dynamic = "force-dynamic";
@@ -165,6 +172,37 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (typeof changes.additionalCategories !== "undefined") {
+      if (!Array.isArray(changes.additionalCategories)) {
+        return NextResponse.json({ error: "Categories must be a list." }, { status: 400 });
+      }
+      const isLive = Boolean(location.connection && !location.connection.accessToken.startsWith("ya29.simulated"));
+      const seen = new Set<string>();
+      const cleaned: GoogleCategory[] = [];
+      for (const c of changes.additionalCategories as unknown[]) {
+        const name = typeof (c as GoogleCategory)?.name === "string" ? (c as GoogleCategory).name.trim() : "";
+        const displayName = typeof (c as GoogleCategory)?.displayName === "string" ? (c as GoogleCategory).displayName.trim().slice(0, 120) : "";
+        if (!displayName || (isLive && !GOOGLE_CATEGORY_NAME.test(name))) {
+          return NextResponse.json({ error: `"${displayName || "Unknown"}" isn't a Google category. Pick categories from the search list.` }, { status: 400 });
+        }
+        const key = name || displayName.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cleaned.push({ name, displayName });
+      }
+      if (cleaned.length > MAX_ADDITIONAL_CATEGORIES) {
+        return NextResponse.json({ error: `Google allows up to ${MAX_ADDITIONAL_CATEGORIES} additional categories.` }, { status: 400 });
+      }
+      const before = (Array.isArray(location.secondaryCategories) ? (location.secondaryCategories as unknown[]) : [])
+        .map((c) => (typeof c === "string" ? c : (c as GoogleCategory)?.displayName || ""))
+        .filter(Boolean);
+      const after = cleaned.map((c) => c.displayName);
+      if (JSON.stringify(before) !== JSON.stringify(after)) {
+        diffs.push({ field: "additionalCategories", before, after });
+        fieldsToPatch.additionalCategories = cleaned;
+      }
+    }
+
     if (diffs.length === 0) {
       return NextResponse.json({
         success: true,
@@ -208,6 +246,7 @@ export async function POST(request: NextRequest) {
     if (typeof fieldsToPatch.regularHours !== "undefined") updateData.regularHoursJson = fieldsToPatch.regularHours;
     if (typeof fieldsToPatch.specialHours !== "undefined") updateData.specialHoursJson = fieldsToPatch.specialHours;
     if (typeof fieldsToPatch.serviceItems !== "undefined") updateData.serviceItemsJson = fieldsToPatch.serviceItems;
+    if (typeof fieldsToPatch.additionalCategories !== "undefined") updateData.secondaryCategories = fieldsToPatch.additionalCategories;
 
     const updatedLocation = await prisma.googleLocation.update({
       where: { id: location.id },
