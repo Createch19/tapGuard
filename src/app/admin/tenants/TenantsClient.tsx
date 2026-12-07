@@ -235,13 +235,13 @@ export default function TenantsClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Tenant Management Directory
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            Tenants
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Manage all onboarded venues, business classifications, plan allocations, and lifecycle states
+          <p className="text-sm text-ink-muted mt-1">
+            All businesses on TapGenie: their plan, type and status.
           </p>
         </div>
 
@@ -249,15 +249,15 @@ export default function TenantsClient({
           <button
             type="button"
             onClick={() => setIsManageTypesOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold transition-all"
           >
-            <Tag className="w-4 h-4 text-slate-500" />
+            <Tag className="w-4 h-4 text-ink-muted" />
             <span>Business Types ({businessTypes.length})</span>
           </button>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-control text-xs font-semibold transition-all shadow-card"
           >
             <Plus className="w-4 h-4 text-teal-400" />
             <span>Onboard New Tenant</span>
@@ -268,13 +268,13 @@ export default function TenantsClient({
       {/* Search & Category Filter */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="relative sm:col-span-2">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-3" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter tenants by name, slug, or business category..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs text-slate-900"
+            className="w-full pl-10 pr-4 py-2.5 bg-surface border border-line rounded-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-card text-ink"
           />
         </div>
 
@@ -282,7 +282,7 @@ export default function TenantsClient({
           <select
             value={businessTypeFilter}
             onChange={(e) => setBusinessTypeFilter(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs"
+            className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-card text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-card"
           >
             <option value="ALL">All Business Types</option>
             {businessTypes.map((bt) => (
@@ -295,11 +295,11 @@ export default function TenantsClient({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+              <tr className="bg-surface-muted/80 border-b border-line text-ink-muted font-semibold text-xs">
                 <th className="py-3.5 px-5">Tenant Name & Slug</th>
                 <th className="py-3.5 px-4">Business Category</th>
                 <th className="py-3.5 px-4">Plan Tier</th>
@@ -309,24 +309,24 @@ export default function TenantsClient({
                 <th className="py-3.5 px-5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {filteredTenants.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
+                  <td colSpan={7} className="py-8 text-center text-ink-subtle text-xs">
                     No tenants found matching your filter.
                   </td>
                 </tr>
               ) : (
                 filteredTenants.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50/60 transition-colors">
+                  <tr key={t.id} className="hover:bg-surface-muted/60 transition-colors">
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 font-black text-xs flex items-center justify-center shrink-0 border border-teal-100">
+                        <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 font-semibold text-xs flex items-center justify-center shrink-0 border border-teal-100">
                           {t.name.slice(0, 1)}
                         </div>
                         <div>
-                          <div className="font-bold text-slate-900">{t.name}</div>
-                          <div className="text-[11px] font-mono text-slate-400">
+                          <div className="font-semibold text-ink">{t.name}</div>
+                          <div className="text-xs font-mono text-ink-subtle">
                             /{t.slug}
                           </div>
                         </div>
@@ -334,36 +334,36 @@ export default function TenantsClient({
                     </td>
 
                     <td className="py-4 px-4">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-semibold bg-surface-muted text-ink border border-line">
                         <Briefcase className="w-3 h-3 text-teal-600" />
                         <span>{t.businessType || "Restaurant & Café"}</span>
                       </span>
                     </td>
 
                     <td className="py-4 px-4">
-                      <span className="px-2.5 py-1 rounded-md font-bold text-[10px] uppercase bg-slate-100 text-slate-700">
+                      <span className="px-2.5 py-1 rounded-md font-semibold text-xs bg-surface-muted text-ink">
                         {t.plan}
                       </span>
                     </td>
 
                     <td className="py-4 px-4">
                       {t.isActive ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                           Suspended
                         </span>
                       )}
                     </td>
 
-                    <td className="py-4 px-4 text-center font-bold text-slate-800">
+                    <td className="py-4 px-4 text-center font-semibold text-ink">
                       {t.cardCount} / {t.maxCards}
                     </td>
 
-                    <td className="py-4 px-4 text-center font-bold text-slate-800">
+                    <td className="py-4 px-4 text-center font-semibold text-ink">
                       {t.tapCount}
                     </td>
 
@@ -372,7 +372,7 @@ export default function TenantsClient({
                         <button
                           onClick={() => handleToggleStatus(t)}
                           title={t.isActive ? "Suspend Tenant" : "Re-activate Tenant"}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-slate-200 transition-colors"
+                          className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted border border-line transition-colors"
                         >
                           {t.isActive ? (
                             <PauseCircle className="w-4 h-4 text-amber-600" />
@@ -383,7 +383,7 @@ export default function TenantsClient({
 
                         <Link
                           href={`/admin/tenants/${t.id}`}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50 border border-slate-200 transition-colors"
+                          className="p-1.5 rounded-control text-ink-muted hover:text-teal-700 hover:bg-teal-50 border border-line transition-colors"
                           title="View Deep Details"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -401,24 +401,24 @@ export default function TenantsClient({
       {/* ONBOARD NEW TENANT MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 animate-in fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full border border-slate-200 shadow-xl relative my-8 max-h-[90vh] overflow-y-auto">
+          <div className="bg-surface rounded-card p-6 sm:p-7 max-w-lg w-full border border-line shadow-xl relative my-8 max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+              className="absolute top-4 right-4 text-ink-subtle hover:text-ink-muted"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-lg font-bold text-slate-900 mb-1">
+            <h3 className="text-lg font-semibold text-ink mb-1">
               Onboard New Tenant
             </h3>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-ink-muted mb-4">
               Provision a new venue account, assign its business classification, and create login credentials.
             </p>
 
             <form onSubmit={handleCreateTenant} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Business Name *
                 </label>
                 <input
@@ -434,14 +434,14 @@ export default function TenantsClient({
                     }
                   }}
                   placeholder="e.g. Green Leaf Bistro, Royal Cuts Salon, Grand Palm Hotel"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                 />
               </div>
 
               {/* BUSINESS TYPE DROPDOWN + ADD NEW OPTION */}
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+              <div className="p-3.5 bg-surface-muted border border-line rounded-card space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-ink">
                     Business Category / Type *
                   </label>
                   <button
@@ -450,7 +450,7 @@ export default function TenantsClient({
                       setIsCustomTypeMode(!isCustomTypeMode);
                       setCustomTypeInput("");
                     }}
-                    className="text-[11px] font-bold text-teal-600 hover:text-teal-800 underline"
+                    className="text-xs font-semibold text-teal-600 hover:text-teal-800 underline"
                   >
                     {isCustomTypeMode ? "Choose from existing" : "+ Add new category"}
                   </button>
@@ -460,7 +460,7 @@ export default function TenantsClient({
                   <select
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-control text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                   >
                     {businessTypes.map((bt) => (
                       <option key={bt.id} value={bt.name}>
@@ -476,9 +476,9 @@ export default function TenantsClient({
                       value={customTypeInput}
                       onChange={(e) => setCustomTypeInput(e.target.value)}
                       placeholder="e.g. Pet Clinic, Co-working Space, Jewelers, Tattoo Studio"
-                      className="w-full px-3.5 py-2.5 bg-white border border-teal-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="w-full px-3.5 py-2.5 bg-surface border border-teal-300 rounded-control text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-xs text-ink-muted">
                       This will be saved to your preloaded categories and made available for future tenants.
                     </p>
                   </div>
@@ -486,7 +486,7 @@ export default function TenantsClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Unique Slug (URL identifier) *
                 </label>
                 <input
@@ -495,13 +495,13 @@ export default function TenantsClient({
                   value={slug}
                   onChange={(e) => setSlug(e.target.value.toLowerCase())}
                   placeholder="green-leaf-bistro"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Plan Tier
                   </label>
                   <select
@@ -513,7 +513,7 @@ export default function TenantsClient({
                         newPlan === "LITE" ? 1 : newPlan === "STARTER" ? 3 : newPlan === "GROWTH" ? 15 : newPlan === "BUSINESS" ? 50 : 9999
                       );
                     }}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                    className="w-full px-3 py-2 bg-surface-muted border border-line rounded-control text-xs font-semibold text-ink"
                   >
                     <option value="LITE">LITE (₹499 Lifetime - 1 Card, 1 Loc)</option>
                     <option value="STARTER">STARTER (₹299/mo - 3 Cards, 1 Loc)</option>
@@ -524,20 +524,20 @@ export default function TenantsClient({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Max Cards Limit
                   </label>
                   <input
                     type="number"
                     value={maxCards}
                     onChange={(e) => setMaxCards(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900"
+                    className="w-full px-3 py-2 bg-surface-muted border border-line rounded-control text-xs font-semibold text-ink"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-ink mb-1">
                   Google Review URL
                 </label>
                 <input
@@ -545,14 +545,14 @@ export default function TenantsClient({
                   value={googleReviewUrl}
                   onChange={(e) => setGoogleReviewUrl(e.target.value)}
                   placeholder="https://search.google.com/local/writereview?placeid=..."
-                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900"
+                  className="w-full px-3.5 py-2 bg-surface-muted border border-line rounded-control text-xs font-mono text-ink"
                 />
               </div>
 
               {/* Owner Account Box */}
-              <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-200/80 space-y-3">
+              <div className="p-4 bg-teal-50/60 rounded-card border border-teal-200/80 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-teal-950 uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-teal-950">
                     Business Owner Login Account
                   </span>
                   <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium text-teal-900">
@@ -569,7 +569,7 @@ export default function TenantsClient({
                 {createOwnerAccount ? (
                   <div className="space-y-3 pt-1">
                     <div>
-                      <label className="block text-[11px] font-bold text-teal-900 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-teal-900 mb-1">
                         Owner Full Name
                       </label>
                       <input
@@ -577,12 +577,12 @@ export default function TenantsClient({
                         value={ownerName}
                         onChange={(e) => setOwnerName(e.target.value)}
                         placeholder={name ? `${name} Owner` : "e.g. John Doe"}
-                        className="w-full px-3 py-2 bg-white border border-teal-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-teal-900 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-teal-900 mb-1">
                         Owner Email (Login ID) *
                       </label>
                       <input
@@ -591,19 +591,19 @@ export default function TenantsClient({
                         value={ownerEmail}
                         onChange={(e) => setOwnerEmail(e.target.value)}
                         placeholder="owner@business.com"
-                        className="w-full px-3 py-2 bg-white border border-teal-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[11px] font-bold text-teal-900 uppercase tracking-wider">
+                        <label className="block text-xs font-semibold text-teal-900">
                           Initial Password *
                         </label>
                         <button
                           type="button"
                           onClick={generateRandomPassword}
-                          className="text-[11px] font-bold text-teal-700 hover:text-teal-900 underline"
+                          className="text-xs font-semibold text-teal-700 hover:text-teal-900 underline"
                         >
                           Auto-Generate
                         </button>
@@ -614,12 +614,12 @@ export default function TenantsClient({
                         value={ownerPassword}
                         onChange={(e) => setOwnerPassword(e.target.value)}
                         placeholder="e.g. Owner@123456"
-                        className="w-full px-3 py-2 bg-white border border-teal-200 rounded-xl text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-teal-800">
+                  <p className="text-xs text-teal-800">
                     No user will be created now. You can create one later in Tenant Details or Platform Users.
                   </p>
                 )}
@@ -629,14 +629,14 @@ export default function TenantsClient({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+                  className="flex-1 px-3 py-2.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-3 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm"
+                  className="flex-1 px-3 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-control text-xs font-semibold shadow-card"
                 >
                   {isSubmitting ? "Provisioning..." : "Provision Tenant"}
                 </button>
@@ -649,21 +649,21 @@ export default function TenantsClient({
       {/* MANAGE BUSINESS TYPES MODAL */}
       {isManageTypesOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-slate-200 shadow-xl relative max-h-[85vh] flex flex-col">
+          <div className="bg-surface rounded-card p-6 sm:p-7 max-w-md w-full border border-line shadow-xl relative max-h-[85vh] flex flex-col">
             <button
               onClick={() => setIsManageTypesOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+              className="absolute top-4 right-4 text-ink-subtle hover:text-ink-muted"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-2 mb-1">
               <Tag className="w-5 h-5 text-teal-600" />
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-semibold text-ink">
                 Business Categories
               </h3>
             </div>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-xs text-ink-muted mb-4">
               Preloaded and custom categories available when onboarding business tenants.
             </p>
 
@@ -674,7 +674,7 @@ export default function TenantsClient({
                 value={newTypeNameInput}
                 onChange={(e) => setNewTypeNameInput(e.target.value)}
                 placeholder="New type (e.g. Dental Clinic)"
-                className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="flex-1 px-3.5 py-2 bg-surface-muted border border-line rounded-control text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <button
                 type="button"
@@ -683,23 +683,23 @@ export default function TenantsClient({
                   const saved = await handleAddNewBusinessType(newTypeNameInput);
                   if (saved) setNewTypeNameInput("");
                 }}
-                className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-2xs shrink-0"
+                className="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-control text-xs font-semibold transition-all shadow-card shrink-0"
               >
                 {isAddingType ? "Adding..." : "Add Type"}
               </button>
             </div>
 
             {/* List of Types */}
-            <div className="overflow-y-auto divide-y divide-slate-100 flex-1 pr-1">
+            <div className="overflow-y-auto divide-y divide-line flex-1 pr-1">
               {businessTypes.map((bt) => (
                 <div
                   key={bt.id}
                   className="py-2.5 flex items-center justify-between text-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="font-bold text-slate-800">{bt.name}</span>
+                    <span className="font-semibold text-ink">{bt.name}</span>
                     {bt.isDefault && (
-                      <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-semibold">
+                      <span className="text-xs bg-surface-muted text-ink-muted px-2 py-0.5 rounded-md font-semibold">
                         System Default
                       </span>
                     )}
@@ -709,11 +709,11 @@ export default function TenantsClient({
               ))}
             </div>
 
-            <div className="pt-4 border-t border-slate-100 mt-2">
+            <div className="pt-4 border-t border-line mt-2">
               <button
                 type="button"
                 onClick={() => setIsManageTypesOpen(false)}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+                className="w-full py-2 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold"
               >
                 Close
               </button>

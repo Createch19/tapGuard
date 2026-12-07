@@ -40,7 +40,7 @@ export default async function DashboardLayout({
   });
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] print:bg-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-canvas print:bg-white flex flex-col lg:flex-row">
       <DashboardSidebar
         tenant={{
           id: tenant.id,

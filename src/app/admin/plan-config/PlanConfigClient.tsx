@@ -138,34 +138,34 @@ export default function PlanConfigClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
               Admin Pricing Engine
             </span>
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Subscription Plans & Quota Configurator
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            Plans
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Super Admin master pricing editor: Adjust pricing in INR, card quotas, and feature flags directly in the database
+          <p className="text-sm text-ink-muted mt-1">
+            Edit plan prices (INR), card limits and included features.
           </p>
         </div>
       </div>
 
       {/* Platform Google Cloud OAuth Settings Card */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+      <div className="bg-surface p-6 rounded-card border border-line shadow-card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-card bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
               <Key className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-semibold text-ink">
                 Platform Google Cloud OAuth & Business API Setup
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-muted">
                 Configure your official Google Cloud credentials so business tenants can connect their live Google accounts
               </p>
             </div>
@@ -173,12 +173,12 @@ export default function PlanConfigClient({
 
           <div>
             {googleClientId ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 Live OAuth Ready
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                 <AlertCircle className="w-3.5 h-3.5" />
                 Credentials Needed
               </span>
@@ -187,9 +187,9 @@ export default function PlanConfigClient({
         </div>
 
         {/* Authorized Redirect URI */}
-        <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+        <div className="p-3.5 bg-surface-muted rounded-card border border-line space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-            <span className="text-xs font-bold text-slate-700">
+            <span className="text-xs font-semibold text-ink">
               Authorized OAuth Redirect URI (Paste into Google Cloud Console):
             </span>
             <button
@@ -199,20 +199,20 @@ export default function PlanConfigClient({
                 setCopiedUri(true);
                 setTimeout(() => setCopiedUri(false), 2500);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg text-xs font-semibold shadow-2xs transition-colors cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-1 bg-surface hover:bg-surface-muted text-ink border border-line rounded-control text-xs font-semibold shadow-card transition-colors cursor-pointer self-start sm:self-auto"
             >
               {copiedUri ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedUri ? "Copied!" : "Copy Redirect URI"}</span>
             </button>
           </div>
-          <div className="px-3 py-2 bg-white rounded-xl border border-slate-200 font-mono text-xs text-slate-700 select-all overflow-x-auto">
+          <div className="px-3 py-2 bg-surface rounded-control border border-line font-mono text-xs text-ink select-all overflow-x-auto">
             {liveRedirectUri}
           </div>
         </div>
 
         <form onSubmit={handleSaveOAuth} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               Google Client ID
             </label>
             <input
@@ -220,12 +220,12 @@ export default function PlanConfigClient({
               value={googleClientId}
               onChange={(e) => setGoogleClientId(e.target.value)}
               placeholder="e.g. 10293847291-xxxx.apps.googleusercontent.com"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full px-4 py-2.5 bg-surface-muted border border-line rounded-control text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               Google Client Secret
             </label>
             <input
@@ -233,18 +233,18 @@ export default function PlanConfigClient({
               value={googleClientSecret}
               onChange={(e) => setGoogleClientSecret(e.target.value)}
               placeholder="e.g. GOCSPX-xxxxxxxxxxxxxxxx"
-              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full px-4 py-2.5 bg-surface-muted border border-line rounded-control text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
           </div>
 
           <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-ink-subtle">
               Saved securely to the database. Works immediately for all business tenants without redeployment.
             </span>
             <button
               type="submit"
               disabled={isSavingOauth}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white rounded-control text-xs font-semibold transition-all shadow-card cursor-pointer self-start sm:self-auto"
             >
               {oauthSaved ? (
                 <>
@@ -271,17 +271,17 @@ export default function PlanConfigClient({
           return (
             <div
               key={config.id}
-              className={`bg-white rounded-3xl p-6 border shadow-2xs transition-all flex flex-col justify-between ${
+              className={`bg-surface rounded-card p-6 border shadow-card transition-all flex flex-col justify-between ${
                 config.plan === "PRO"
                   ? "border-teal-400 ring-2 ring-teal-500/10"
-                  : "border-slate-200/90"
+                  : "border-line"
               }`}
             >
               <div className="space-y-4">
                 {/* Header & Plan Identifier */}
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center justify-between pb-3 border-b border-line">
                   <div>
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-600 block">
+                    <span className="text-xs font-mono font-semibold text-teal-600 block">
                       Tier Key: {config.plan}
                     </span>
                     <input
@@ -290,18 +290,18 @@ export default function PlanConfigClient({
                       onChange={(e) =>
                         handleFieldChange(config.id, "displayName", e.target.value)
                       }
-                      className="font-bold text-lg text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-500 focus:outline-none -ml-1 px-1 py-0.5 rounded"
+                      className="font-semibold text-lg text-ink bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-500 focus:outline-none -ml-1 px-1 py-0.5 rounded"
                     />
                   </div>
 
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-ink">
                     Plan: {config.plan}
                   </span>
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-ink-muted mb-1">
                     Description
                   </label>
                   <textarea
@@ -310,18 +310,18 @@ export default function PlanConfigClient({
                     onChange={(e) =>
                       handleFieldChange(config.id, "description", e.target.value)
                     }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
+                    className="w-full px-3 py-2 bg-surface-muted border border-line rounded-control text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface"
                   />
                 </div>
 
                 {/* Pricing & Billing Cycle */}
-                <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <div className="grid grid-cols-2 gap-3 bg-surface-muted p-3.5 rounded-card border border-line">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink-muted mb-1">
                       Price (INR ₹)
                     </label>
                     <div className="relative">
-                      <span className="absolute left-2.5 top-2 text-xs font-bold text-slate-400">
+                      <span className="absolute left-2.5 top-2 text-xs font-semibold text-ink-subtle">
                         ₹
                       </span>
                       <input
@@ -336,13 +336,13 @@ export default function PlanConfigClient({
                             Number(e.target.value)
                           )
                         }
-                        className="w-full pl-6 pr-2 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        className="w-full pl-6 pr-2 py-1.5 bg-surface border border-line rounded-control text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink-muted mb-1">
                       Billing Cycle
                     </label>
                     <select
@@ -354,7 +354,7 @@ export default function PlanConfigClient({
                           e.target.value
                         )
                       }
-                      className="w-full px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="w-full px-2 py-1.5 bg-surface border border-line rounded-control text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
                     >
                       <option value="LIFETIME">LIFETIME (One-time)</option>
                       <option value="MONTHLY">MONTHLY</option>
@@ -366,7 +366,7 @@ export default function PlanConfigClient({
 
                 {/* Card Quota Limit */}
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-ink-muted mb-1">
                     Max NFC & QR Cards Limit
                   </label>
                   <div className="flex items-center gap-2">
@@ -381,24 +381,24 @@ export default function PlanConfigClient({
                           Number(e.target.value)
                         )
                       }
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
+                      className="w-full px-3 py-2 bg-surface-muted border border-line rounded-control text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface"
                     />
-                    <span className="text-xs text-slate-400 shrink-0">
+                    <span className="text-xs text-ink-subtle shrink-0">
                       {config.maxCards > 1000 ? "Unlimited" : "Cards"}
                     </span>
                   </div>
                 </div>
 
                 {/* Feature Toggles */}
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
+                <div className="space-y-2 pt-2 border-t border-line">
+                  <span className="text-xs font-semibold text-ink-muted block mb-1">
                     Feature Privileges
                   </span>
 
                   {/* Smart Gate */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700">
-                      Smart Rating Gate
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink">
+                      Rating screen & private feedback
                     </span>
                     <input
                       type="checkbox"
@@ -411,9 +411,9 @@ export default function PlanConfigClient({
                   </label>
 
                   {/* Multi-Template Dynamic Gate */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700">
-                      Multi-Template Dynamic Gate (Social, Delivery, Menu)
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink">
+                      Extra tap page options (Social, Delivery, Menu)
                     </span>
                     <input
                       type="checkbox"
@@ -430,8 +430,8 @@ export default function PlanConfigClient({
                   </label>
 
                   {/* Custom Branding */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700">
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink">
                       Custom Tenant Branding
                     </span>
                     <input
@@ -449,9 +449,9 @@ export default function PlanConfigClient({
                   </label>
 
                   {/* Webhook Alerts */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700">
-                      Webhook & Bad Review Alerts
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink">
+                      Webhook & low-rating alerts
                     </span>
                     <input
                       type="checkbox"
@@ -468,10 +468,10 @@ export default function PlanConfigClient({
                   </label>
 
                   {/* Smart Keyword Reviews (Tanglish & Regional) */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700 flex items-center gap-1.5">
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink flex items-center gap-1.5">
                       <span>Smart Keyword SEO Reviews</span>
-                      <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-semibold">
+                      <span className="text-xs bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-semibold">
                         Pro
                       </span>
                     </span>
@@ -490,10 +490,10 @@ export default function PlanConfigClient({
                   </label>
 
                   {/* Google Hub & Maps AI Command Center */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700 flex items-center gap-1.5">
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink flex items-center gap-1.5">
                       <span>Google Hub & Gemini Command</span>
-                      <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-semibold">
+                      <span className="text-xs bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-semibold">
                         Pro
                       </span>
                     </span>
@@ -512,14 +512,14 @@ export default function PlanConfigClient({
                   </label>
 
                   {/* QR Code Tier */}
-                  <div className="flex items-center justify-between p-2 bg-slate-50 rounded-xl text-xs">
-                    <span className="font-medium text-slate-700">QR Generator</span>
+                  <div className="flex items-center justify-between p-2 bg-surface-muted rounded-control text-xs">
+                    <span className="font-medium text-ink">QR Generator</span>
                     <select
                       value={config.qrCodeTier}
                       onChange={(e) =>
                         handleFieldChange(config.id, "qrCodeTier", e.target.value)
                       }
-                      className="px-2 py-1 bg-white border border-slate-200 rounded-md text-xs font-semibold"
+                      className="px-2 py-1 bg-surface border border-line rounded-md text-xs font-semibold"
                     >
                       <option value="Basic">Basic</option>
                       <option value="Branded">Branded</option>
@@ -528,8 +528,8 @@ export default function PlanConfigClient({
                   </div>
 
                   {/* Analytics Retention */}
-                  <div className="flex items-center justify-between p-2 bg-slate-50 rounded-xl text-xs">
-                    <span className="font-medium text-slate-700">Retention</span>
+                  <div className="flex items-center justify-between p-2 bg-surface-muted rounded-control text-xs">
+                    <span className="font-medium text-ink">Retention</span>
                     <select
                       value={config.analyticsRetDays}
                       onChange={(e) =>
@@ -539,7 +539,7 @@ export default function PlanConfigClient({
                           Number(e.target.value)
                         )
                       }
-                      className="px-2 py-1 bg-white border border-slate-200 rounded-md text-xs font-semibold"
+                      className="px-2 py-1 bg-surface border border-line rounded-md text-xs font-semibold"
                     >
                       <option value={30}>30 Days</option>
                       <option value={365}>1 Year (365d)</option>
@@ -548,8 +548,8 @@ export default function PlanConfigClient({
                   </div>
 
                   {/* Priority Support */}
-                  <label className="flex items-center justify-between p-2 bg-slate-50 hover:bg-slate-100/80 rounded-xl cursor-pointer text-xs">
-                    <span className="font-medium text-slate-700">
+                  <label className="flex items-center justify-between p-2 bg-surface-muted hover:bg-surface-muted/80 rounded-control cursor-pointer text-xs">
+                    <span className="font-medium text-ink">
                       Priority Support & SLA
                     </span>
                     <input
@@ -569,9 +569,9 @@ export default function PlanConfigClient({
               </div>
 
               {/* Action Button */}
-              <div className="pt-5 mt-4 border-t border-slate-100">
+              <div className="pt-5 mt-4 border-t border-line">
                 {isSuccess ? (
-                  <div className="w-full py-2.5 text-center text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-center gap-1.5 animate-in fade-in">
+                  <div className="w-full py-2.5 text-center text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-control border border-emerald-200 flex items-center justify-center gap-1.5 animate-in fade-in">
                     <CheckCircle className="w-4 h-4" />
                     <span>Saved to Database!</span>
                   </div>
@@ -580,7 +580,7 @@ export default function PlanConfigClient({
                     type="button"
                     disabled={isSaving}
                     onClick={() => handleSavePlan(config)}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-70 text-white rounded-xl text-xs font-semibold transition-colors shadow-2xs"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-hover disabled:opacity-70 text-white rounded-control text-xs font-semibold transition-colors shadow-card"
                   >
                     <Save className="w-3.5 h-3.5 text-teal-400" />
                     <span>

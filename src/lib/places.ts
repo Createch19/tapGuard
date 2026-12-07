@@ -138,6 +138,7 @@ export interface PlaceWithRating {
   reviewCount: number;
   location: LatLng | null;
   mapsUrl: string | null;
+  category: string | null;
 }
 
 /** Paid tier (counted against the monthly limit). Returns places with ratings and review counts. */
@@ -150,7 +151,7 @@ export async function searchPlacesWithRatings(
   await reserveCall("ENTERPRISE");
   const places = await searchText(
     searchBody(query, center, radiusMeters),
-    "places.id,places.displayName,places.rating,places.userRatingCount,places.location,places.googleMapsUri"
+    "places.id,places.displayName,places.rating,places.userRatingCount,places.location,places.googleMapsUri,places.primaryTypeDisplayName"
   );
   return places.map((p) => {
     const loc = p.location as { latitude?: number; longitude?: number } | undefined;
@@ -165,6 +166,7 @@ export async function searchPlacesWithRatings(
           ? { lat: loc.latitude, lng: loc.longitude }
           : null,
       mapsUrl: typeof p.googleMapsUri === "string" ? p.googleMapsUri : null,
+      category: (p.primaryTypeDisplayName as { text?: string } | undefined)?.text || null,
     };
   });
 }

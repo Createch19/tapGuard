@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Badge, Button, Notice, PageHeader } from "@/components/ui";
 import {
   CheckCircle,
   Save,
@@ -285,7 +286,7 @@ export default function BrandingClient({
   const handleSelectTemplate = (template: GateTemplateType) => {
     if (isLite && template !== "BUSINESS_PROFILE") {
       setErrorMessage(
-        "The Lite plan includes the Business Branding Gateway only. Upgrade to Starter, Growth, or Business to unlock Google Review Smart Gate and other templates."
+        "The Lite plan includes the mini website only. Upgrade to Starter, Growth, or Business to unlock the Google Review page and other templates."
       );
       return;
     }
@@ -489,7 +490,7 @@ export default function BrandingClient({
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to update branding gate settings");
+        throw new Error(data.error || "Couldn't save your tap page settings");
       }
 
       setSaveSuccess(true);
@@ -505,85 +506,49 @@ export default function BrandingClient({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <span>Dynamic Gate Design & Website Builder</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Configure your active gate template (Business Profile, Google Review, Delivery, Social Hub) with live real-time simulation
-          </p>
-        </div>
+      <PageHeader
+        eyebrow={
+          <Badge tone={isLite ? "warning" : "primary"}>
+            {tenant.plan.charAt(0) + tenant.plan.slice(1).toLowerCase()} plan
+          </Badge>
+        }
+        title="Tap Page Design"
+        description="Choose what customers see when they tap your card or scan your QR — mini website, Google review, delivery apps, social links or a menu — and preview it live."
+        actions={saveSuccess ? <Badge tone="success"><CheckCircle />Published</Badge> : undefined}
+      />
 
-        <div className="flex items-center gap-3">
-          {saveSuccess && (
-            <div className="flex items-center gap-2 px-3.5 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold animate-in fade-in">
-              <CheckCircle className="w-4 h-4 text-emerald-600" />
-              <span>Gate published live!</span>
-            </div>
-          )}
-
-          <span
-            className={`text-xs font-bold px-3 py-1.5 rounded-full border ${
-              !isLite
-                ? "bg-teal-50 text-teal-800 border-teal-200"
-                : "bg-amber-50 text-amber-800 border-amber-200"
-            }`}
-          >
-            {tenant.plan} Plan
-          </span>
-        </div>
-      </div>
-
-      {/* Lite Plan Upsell Notice */}
       {isLite && (
-        <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-5 rounded-3xl border border-amber-300/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
-              <Lock className="w-5 h-5" />
-            </div>
-            <div>
-              <strong className="text-sm font-bold text-amber-950 block">
-                Unlock Google Review Smart Gate with Starter or Growth
-              </strong>
-              <p className="text-xs text-amber-800/90 mt-0.5 max-w-2xl">
-                The <strong>Lite</strong> plan includes your digital branding microsite with UPI payments. Upgrade to <strong>Starter</strong> or <strong>Growth</strong> to unlock the <strong>Google Review Smart Gate</strong>, <strong>Social Hub</strong>, and <strong>Food Delivery Hub</strong>.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/dashboard/subscription"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shrink-0 transition-colors shadow-2xs"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-200" />
-            <span>Upgrade Plan</span>
-          </Link>
-        </div>
+        <Notice
+          tone="warning"
+          icon={<Lock />}
+          title="Unlock more tap page options with Starter or Growth"
+          action={
+            <Button asChild size="sm">
+              <Link href="/dashboard/subscription">See plans</Link>
+            </Button>
+          }
+        >
+          The Lite plan includes your mini website with UPI payments. Upgrade to add the Google Review, Social Links and Delivery pages.
+        </Notice>
       )}
 
-      {errorMessage && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-semibold text-rose-700">
-          {errorMessage}
-        </div>
-      )}
+      {errorMessage && <Notice tone="danger" title={errorMessage} />}
 
       {/* 2-Column: Left = Customizer Form, Right = Live Phone Simulator */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Editor Form (7 cols) */}
         <form
           onSubmit={handleSave}
-          className="lg:col-span-7 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-2xs space-y-6"
+          className="lg:col-span-7 bg-surface p-6 sm:p-7 rounded-card border border-line shadow-card space-y-6"
         >
           {/* Section 1: Template Selection (5 Modes) */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
-                  Select Active Gate Template
+                <h2 className="text-sm font-semibold text-ink">
+                  What customers see when they tap
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-ink-subtle">
                   Choose the destination experience when customers tap your NFC cards.
                 </p>
               </div>
@@ -594,20 +559,20 @@ export default function BrandingClient({
               <button
                 type="button"
                 onClick={() => handleSelectTemplate("BUSINESS_PROFILE")}
-                className={`p-4 rounded-2xl border text-left transition-all relative col-span-1 sm:col-span-2 cursor-pointer ${
+                className={`p-4 rounded-card border text-left transition-all relative col-span-1 sm:col-span-2 cursor-pointer ${
                   gateTemplate === "BUSINESS_PROFILE"
-                    ? "border-teal-600 bg-gradient-to-r from-teal-50/80 via-emerald-50/50 to-white ring-2 ring-teal-400/40 shadow-xs"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
+                    ? "border-primary bg-primary-soft ring-2 ring-primary/20"
+                    : "border-line hover:border-slate-300 bg-surface"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">🏢</span>
                     <div>
-                      <strong className="text-sm font-black text-slate-900 block leading-tight">
+                      <strong className="text-sm font-semibold text-ink block leading-tight">
                         Business Profile (Customized Mini-Website)
                       </strong>
-                      <span className="text-[10px] font-bold text-teal-700 bg-teal-100/80 px-2 py-0.5 rounded-full inline-block mt-0.5">
+                      <span className="text-xs font-semibold text-teal-700 bg-teal-100/80 px-2 py-0.5 rounded-full inline-block mt-0.5">
                         UPI Pay • Catalog • Enquiry • EN/TA/HI
                       </span>
                     </div>
@@ -616,7 +581,7 @@ export default function BrandingClient({
                     <CheckCircle className="w-5 h-5 text-teal-600 shrink-0" />
                   )}
                 </div>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                <p className="text-xs text-ink-muted mt-1 leading-relaxed">
                   A high-converting mobile microsite with direct UPI payments, product catalog, appointment WhatsApp leads, and 1-tap contact saving.
                 </p>
               </button>
@@ -625,10 +590,10 @@ export default function BrandingClient({
               <button
                 type="button"
                 onClick={() => handleSelectTemplate("GOOGLE_REVIEW")}
-                className={`p-4 rounded-2xl border text-left transition-all relative cursor-pointer ${
+                className={`p-4 rounded-card border text-left transition-all relative cursor-pointer ${
                   gateTemplate === "GOOGLE_REVIEW"
-                    ? "border-amber-500 bg-amber-50/60 ring-2 ring-amber-300/40"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
+                    ? "border-primary bg-primary-soft ring-2 ring-primary/20"
+                    : "border-line hover:border-slate-300 bg-surface"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -637,11 +602,11 @@ export default function BrandingClient({
                     <CheckCircle className="w-4 h-4 text-amber-600" />
                   )}
                 </div>
-                <strong className="text-xs font-bold text-slate-900 block">
-                  Google Review Smart Gate
+                <strong className="text-xs font-semibold text-ink block">
+                  Google Review
                 </strong>
-                <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-                  4-5★ routes to Google Review with AI suggestions; 1-3★ opens private manager feedback form.
+                <p className="text-xs text-ink-muted mt-1 leading-snug">
+                  Star rating, AI review suggestions and a private feedback option.
                 </p>
               </button>
 
@@ -649,10 +614,10 @@ export default function BrandingClient({
               <button
                 type="button"
                 onClick={() => handleSelectTemplate("DELIVERY_DINING")}
-                className={`p-4 rounded-2xl border text-left transition-all relative cursor-pointer ${
+                className={`p-4 rounded-card border text-left transition-all relative cursor-pointer ${
                   gateTemplate === "DELIVERY_DINING"
-                    ? "border-rose-500 bg-rose-50/60 ring-2 ring-rose-300/40"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
+                    ? "border-primary bg-primary-soft ring-2 ring-primary/20"
+                    : "border-line hover:border-slate-300 bg-surface"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -661,10 +626,10 @@ export default function BrandingClient({
                     <CheckCircle className="w-4 h-4 text-rose-600" />
                   )}
                 </div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Swiggy & Zomato Delivery Hub
                 </strong>
-                <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                <p className="text-xs text-ink-muted mt-1 leading-snug">
                   Showcase Swiggy, Zomato, phone takeaway orders, and special promo offers.
                 </p>
               </button>
@@ -673,22 +638,22 @@ export default function BrandingClient({
               <button
                 type="button"
                 onClick={() => handleSelectTemplate("SOCIAL_HUB")}
-                className={`p-4 rounded-2xl border text-left transition-all relative cursor-pointer ${
+                className={`p-4 rounded-card border text-left transition-all relative cursor-pointer ${
                   gateTemplate === "SOCIAL_HUB"
-                    ? "border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-300/40"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
+                    ? "border-primary bg-primary-soft ring-2 ring-primary/20"
+                    : "border-line hover:border-slate-300 bg-surface"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xl">📱</span>
                   {gateTemplate === "SOCIAL_HUB" && (
-                    <CheckCircle className="w-4 h-4 text-indigo-600" />
+                    <CheckCircle className="w-4 h-4 text-teal-600" />
                   )}
                 </div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Social Media Hub
                 </strong>
-                <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                <p className="text-xs text-ink-muted mt-1 leading-snug">
                   Grow your followers on Instagram, Facebook, and YouTube with 1-tap links.
                 </p>
               </button>
@@ -697,47 +662,47 @@ export default function BrandingClient({
               <button
                 type="button"
                 onClick={() => handleSelectTemplate("CUSTOM_REDIRECT")}
-                className={`p-4 rounded-2xl border text-left transition-all relative cursor-pointer ${
+                className={`p-4 rounded-card border text-left transition-all relative cursor-pointer ${
                   gateTemplate === "CUSTOM_REDIRECT"
-                    ? "border-purple-500 bg-purple-50/60 ring-2 ring-purple-300/40"
-                    : "border-slate-200 hover:border-slate-300 bg-white"
+                    ? "border-primary bg-primary-soft ring-2 ring-primary/20"
+                    : "border-line hover:border-slate-300 bg-surface"
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xl">📖</span>
                   {gateTemplate === "CUSTOM_REDIRECT" && (
-                    <CheckCircle className="w-4 h-4 text-purple-600" />
+                    <CheckCircle className="w-4 h-4 text-teal-600" />
                   )}
                 </div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Online Menu / Custom Link
                 </strong>
-                <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                <p className="text-xs text-ink-muted mt-1 leading-snug">
                   Redirect customers to your digital PDF menu, website catalog, or table ordering URL.
                 </p>
               </button>
             </div>
           </div>
 
-          <hr className="border-slate-100" />
+          <hr className="border-line" />
 
           {/* Section 2: BUSINESS PROFILE CUSTOMIZER (MODULAR TABS) */}
           {gateTemplate === "BUSINESS_PROFILE" && (
             <div className="space-y-4 pt-1 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-teal-900 flex items-center gap-1.5">
+                  <h3 className="text-xs font-semibold text-teal-900 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-teal-600" />
                     <span>Business Profile Microsite Studio</span>
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-xs text-ink-subtle">
                     Customize every section of your mini-website with instant live preview.
                   </p>
                 </div>
               </div>
 
               {/* Studio Tabs */}
-              <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl overflow-x-auto scrollbar-none">
+              <div className="flex items-center gap-1.5 p-1 bg-surface-muted rounded-card overflow-x-auto scrollbar-none">
                 {([
                   { id: "tiles", label: "🧱 Tiles & Layout" },
                   { id: "theme", label: "🎨 Theme, Banner & Logo" },
@@ -750,10 +715,10 @@ export default function BrandingClient({
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveProfileTab(tab.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-control text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       activeProfileTab === tab.id
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-surface text-ink shadow-card"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {tab.label}
@@ -763,34 +728,34 @@ export default function BrandingClient({
 
               {/* TAB 0: Dynamic Tiles & Placement Layout */}
               {activeProfileTab === "tiles" && (
-                <div className="space-y-4 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 animate-in fade-in">
+                <div className="space-y-4 p-4 bg-surface-muted/80 rounded-card border border-line animate-in fade-in">
                   {/* Banner notice */}
-                  <div className="p-3 bg-teal-50/70 border border-teal-200 rounded-xl space-y-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-teal-900">
+                  <div className="p-3 bg-teal-50/70 border border-teal-200 rounded-control space-y-1">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-900">
                       <Sparkles className="w-3.5 h-3.5 text-teal-600" />
                       <span>Banner & Profile Fixed at Top</span>
                     </div>
-                    <p className="text-[11px] text-teal-800 leading-relaxed">
+                    <p className="text-xs text-teal-800 leading-relaxed">
                       Your hero banner, cover photo, logo, language switcher, and tagline stay anchored at the top. Below the banner, you can <strong>turn each tile ON or OFF</strong>, <strong>rearrange their sequence</strong>, and <strong>rename each tile</strong>.
                     </p>
                   </div>
 
                   {/* Quick Presets */}
                   <div>
-                    <span className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <span className="block text-xs font-semibold text-ink mb-2">
                       1-Click Layout Presets
                     </span>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <button
                         type="button"
                         onClick={() => handleApplyPreset("RESTAURANT")}
-                        className="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all cursor-pointer group"
+                        className="p-2.5 rounded-control border border-line bg-surface hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all cursor-pointer group"
                       >
                         <span className="text-base block mb-0.5">🍕</span>
-                        <span className="text-xs font-bold text-slate-900 block group-hover:text-teal-700">
+                        <span className="text-xs font-semibold text-ink block group-hover:text-teal-700">
                           Restaurant & Café
                         </span>
-                        <span className="text-[10px] text-slate-500 block leading-tight">
+                        <span className="text-xs text-ink-muted block leading-tight">
                           Menu ➔ Connect ➔ UPI
                         </span>
                       </button>
@@ -798,13 +763,13 @@ export default function BrandingClient({
                       <button
                         type="button"
                         onClick={() => handleApplyPreset("CLINIC")}
-                        className="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all cursor-pointer group"
+                        className="p-2.5 rounded-control border border-line bg-surface hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all cursor-pointer group"
                       >
                         <span className="text-base block mb-0.5">🩺</span>
-                        <span className="text-xs font-bold text-slate-900 block group-hover:text-teal-700">
+                        <span className="text-xs font-semibold text-ink block group-hover:text-teal-700">
                           Doctor & Clinic
                         </span>
-                        <span className="text-[10px] text-slate-500 block leading-tight">
+                        <span className="text-xs text-ink-muted block leading-tight">
                           Booking ➔ Services ➔ Bio
                         </span>
                       </button>
@@ -812,13 +777,13 @@ export default function BrandingClient({
                       <button
                         type="button"
                         onClick={() => handleApplyPreset("RETAIL")}
-                        className="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all cursor-pointer group"
+                        className="p-2.5 rounded-control border border-line bg-surface hover:border-teal-500 hover:bg-teal-50/50 text-left transition-all cursor-pointer group"
                       >
                         <span className="text-base block mb-0.5">🛍️</span>
-                        <span className="text-xs font-bold text-slate-900 block group-hover:text-teal-700">
+                        <span className="text-xs font-semibold text-ink block group-hover:text-teal-700">
                           Retail & Counter
                         </span>
-                        <span className="text-[10px] text-slate-500 block leading-tight">
+                        <span className="text-xs text-ink-muted block leading-tight">
                           UPI Pay ➔ Catalog ➔ Reviews
                         </span>
                       </button>
@@ -826,13 +791,13 @@ export default function BrandingClient({
                       <button
                         type="button"
                         onClick={() => handleApplyPreset("DEFAULT")}
-                        className="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-slate-400 text-left transition-all cursor-pointer group"
+                        className="p-2.5 rounded-control border border-line bg-surface hover:border-slate-400 text-left transition-all cursor-pointer group"
                       >
                         <span className="text-base block mb-0.5">🔄</span>
-                        <span className="text-xs font-bold text-slate-900 block">
+                        <span className="text-xs font-semibold text-ink block">
                           Reset Order
                         </span>
-                        <span className="text-[10px] text-slate-500 block leading-tight">
+                        <span className="text-xs text-ink-muted block leading-tight">
                           Standard Default
                         </span>
                       </button>
@@ -841,9 +806,9 @@ export default function BrandingClient({
 
                   {/* Re-orderable Tiles List */}
                   <div className="space-y-2.5 pt-1">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-xs font-semibold text-ink">
                       <span>Tile Blocks Order ({currentOrder.length} Tiles)</span>
-                      <span className="text-slate-400 font-normal">Use ⬆️ ⬇️ to rearrange order</span>
+                      <span className="text-ink-subtle font-normal">Use ⬆️ ⬇️ to rearrange order</span>
                     </div>
 
                     {currentOrder.map((sectionKey, index) => {
@@ -857,10 +822,10 @@ export default function BrandingClient({
                       return (
                         <div
                           key={sectionKey}
-                          className={`p-3 sm:p-3.5 rounded-2xl border transition-all ${
+                          className={`p-3 sm:p-3.5 rounded-card border transition-all ${
                             isEnabled
-                              ? "bg-white border-slate-200 shadow-2xs hover:border-slate-300"
-                              : "bg-slate-100/70 border-dashed border-slate-300 opacity-60"
+                              ? "bg-surface border-line shadow-card hover:border-slate-300"
+                              : "bg-surface-muted/70 border-dashed border-slate-300 opacity-60"
                           }`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -872,7 +837,7 @@ export default function BrandingClient({
                                   type="button"
                                   disabled={isFirst}
                                   onClick={() => handleMoveSection(index, "up")}
-                                  className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                                  className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-muted disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed"
                                   title="Move Tile Up"
                                 >
                                   <ArrowUp className="w-3.5 h-3.5" />
@@ -881,7 +846,7 @@ export default function BrandingClient({
                                   type="button"
                                   disabled={isLast}
                                   onClick={() => handleMoveSection(index, "down")}
-                                  className="p-1 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                                  className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-surface-muted disabled:opacity-20 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed"
                                   title="Move Tile Down"
                                 >
                                   <ArrowDown className="w-3.5 h-3.5" />
@@ -889,7 +854,7 @@ export default function BrandingClient({
                               </div>
 
                               {/* Position Index Badge */}
-                              <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
+                              <span className="w-6 h-6 rounded-control bg-surface-muted text-ink text-xs font-semibold flex items-center justify-center shrink-0">
                                 {index + 1}
                               </span>
 
@@ -897,7 +862,7 @@ export default function BrandingClient({
                               <div className="text-xl shrink-0">{meta.icon}</div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-bold text-xs text-slate-900 truncate">
+                                  <span className="font-semibold text-xs text-ink truncate">
                                     {sectionKey === "quickActions"
                                       ? meta.defaultTitle
                                       : customTitle
@@ -905,25 +870,25 @@ export default function BrandingClient({
                                       : meta.defaultTitle}
                                   </span>
                                   {sectionKey !== "quickActions" && customTitle && (
-                                    <span className="text-[10px] text-teal-600 bg-teal-50 border border-teal-200 px-1.5 py-0.2 rounded font-semibold shrink-0">
+                                    <span className="text-xs text-teal-600 bg-teal-50 border border-teal-200 px-1.5 py-0.2 rounded font-semibold shrink-0">
                                       Renamed
                                     </span>
                                   )}
                                 </div>
-                                <span className="text-[10px] text-slate-500 block truncate">
+                                <span className="text-xs text-ink-muted block truncate">
                                   {meta.description}
                                 </span>
                               </div>
                             </div>
 
                             {/* Right: Toggle Switch & Config shortcut */}
-                            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-line">
                               {/* Quick tab link if relevant */}
                               {sectionKey === "catalog" && (
                                 <button
                                   type="button"
                                   onClick={() => setActiveProfileTab("catalog")}
-                                  className="text-[11px] font-semibold text-teal-700 hover:underline cursor-pointer mr-1"
+                                  className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer mr-1"
                                 >
                                   Edit Items ➔
                                 </button>
@@ -932,7 +897,7 @@ export default function BrandingClient({
                                 <button
                                   type="button"
                                   onClick={() => setActiveProfileTab("upi")}
-                                  className="text-[11px] font-semibold text-teal-700 hover:underline cursor-pointer mr-1"
+                                  className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer mr-1"
                                 >
                                   Set UPI ID ➔
                                 </button>
@@ -941,7 +906,7 @@ export default function BrandingClient({
                                 <button
                                   type="button"
                                   onClick={() => setActiveProfileTab("enquiry")}
-                                  className="text-[11px] font-semibold text-teal-700 hover:underline cursor-pointer mr-1"
+                                  className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer mr-1"
                                 >
                                   Settings ➔
                                 </button>
@@ -951,10 +916,10 @@ export default function BrandingClient({
                               <button
                                 type="button"
                                 onClick={() => handleToggleSection(sectionKey)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-semibold transition-all cursor-pointer ${
                                   isEnabled
                                     ? "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
-                                    : "bg-slate-200 text-slate-600 border border-slate-300 hover:bg-slate-300"
+                                    : "bg-slate-200 text-ink-muted border border-slate-300 hover:bg-slate-300"
                                 }`}
                               >
                                 {isEnabled ? (
@@ -964,7 +929,7 @@ export default function BrandingClient({
                                   </>
                                 ) : (
                                   <>
-                                    <EyeOff className="w-3.5 h-3.5 text-slate-500" />
+                                    <EyeOff className="w-3.5 h-3.5 text-ink-muted" />
                                     <span>OFF</span>
                                   </>
                                 )}
@@ -975,13 +940,13 @@ export default function BrandingClient({
                           {/* Quick Connect Configuration or Tile Title/Subtitle */}
                           {isEnabled && (
                             sectionKey === "quickActions" ? (
-                              <div className="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
-                                <div className="p-3 bg-teal-50/50 rounded-xl border border-teal-200/80 space-y-2.5">
+                              <div className="mt-3 pt-3 border-t border-line space-y-2.5">
+                                <div className="p-3 bg-teal-50/50 rounded-control border border-teal-200/80 space-y-2.5">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-teal-950 flex items-center gap-1.5">
+                                    <span className="text-xs font-semibold text-teal-950 flex items-center gap-1.5">
                                       <span>⚡</span> Phone & WhatsApp Contact Setup
                                     </span>
-                                    <span className="text-[10px] text-teal-700 font-bold bg-white px-2 py-0.5 rounded-md border border-teal-300/60 shadow-2xs">
+                                    <span className="text-xs text-teal-700 font-semibold bg-surface px-2 py-0.5 rounded-md border border-teal-300/60 shadow-card">
                                       Powers Call, WhatsApp & Save Contact
                                     </span>
                                   </div>
@@ -989,7 +954,7 @@ export default function BrandingClient({
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {/* Primary Phone Input */}
                                     <div>
-                                      <label className="block text-[10px] font-bold text-slate-800 uppercase tracking-wider mb-1">
+                                      <label className="block text-xs font-semibold text-ink mb-1">
                                         Phone / Mobile Number *
                                       </label>
                                       <input
@@ -997,9 +962,9 @@ export default function BrandingClient({
                                         value={profile.contactPhone || ""}
                                         onChange={(e) => handlePhoneChange(e.target.value)}
                                         placeholder="+91 98765 43210"
-                                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 shadow-2xs"
+                                        className="w-full px-3 py-2 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 shadow-card"
                                       />
-                                      <p className="text-[10px] text-slate-600 mt-1 leading-snug">
+                                      <p className="text-xs text-ink-muted mt-1 leading-snug">
                                         Powers the <strong>Call</strong> and <strong>Save Contact</strong> buttons.
                                       </p>
                                     </div>
@@ -1007,10 +972,10 @@ export default function BrandingClient({
                                     {/* WhatsApp Input with Same as Phone Checkbox */}
                                     <div>
                                       <div className="flex items-center justify-between mb-1">
-                                        <label className="block text-[10px] font-bold text-slate-800 uppercase tracking-wider">
+                                        <label className="block text-xs font-semibold text-ink">
                                           WhatsApp Number
                                         </label>
-                                        <label className="inline-flex items-center gap-1.5 text-[10px] font-bold text-teal-800 cursor-pointer select-none">
+                                        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 cursor-pointer select-none">
                                           <input
                                             type="checkbox"
                                             checked={whatsappSameAsPhone}
@@ -1022,9 +987,9 @@ export default function BrandingClient({
                                       </div>
 
                                       {whatsappSameAsPhone ? (
-                                        <div className="w-full px-3 py-2 bg-slate-100/90 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-between">
+                                        <div className="w-full px-3 py-2 bg-surface-muted/90 border border-line rounded-control text-xs font-semibold text-ink flex items-center justify-between">
                                           <span className="truncate">{profile.contactPhone || "Same as phone above"}</span>
-                                          <span className="text-[9px] text-teal-800 font-bold bg-teal-100/70 px-1.5 py-0.5 rounded border border-teal-300/60">
+                                          <span className="text-xs text-teal-800 font-semibold bg-teal-100/70 px-1.5 py-0.5 rounded border border-teal-300/60">
                                             Linked
                                           </span>
                                         </div>
@@ -1034,33 +999,33 @@ export default function BrandingClient({
                                           value={profile.whatsappNumber || ""}
                                           onChange={(e) => updateProfileField("whatsappNumber", e.target.value)}
                                           placeholder="+91 98765 43210"
-                                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 shadow-2xs"
+                                          className="w-full px-3 py-2 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 shadow-card"
                                         />
                                       )}
-                                      <p className="text-[10px] text-slate-600 mt-1 leading-snug">
+                                      <p className="text-xs text-ink-muted mt-1 leading-snug">
                                         Powers the <strong>WhatsApp</strong> chat button.
                                       </p>
                                     </div>
                                   </div>
 
                                   {/* Save Contact info */}
-                                  <div className="pt-2 border-t border-teal-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-slate-700">
+                                  <div className="pt-2 border-t border-teal-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs text-ink">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="font-bold text-slate-900">📇 Save Contact:</span>
+                                      <span className="font-semibold text-ink">📇 Save Contact:</span>
                                       <span>Downloads vCard phone contact for <strong>{profile.contactName || tenant.name}</strong></span>
                                     </div>
-                                    <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100/80 border border-emerald-300/60 px-2 py-0.5 rounded-md inline-block">
+                                    <span className="text-xs text-emerald-800 font-semibold bg-emerald-100/80 border border-emerald-300/60 px-2 py-0.5 rounded-md inline-block">
                                       Instant .vcf card download
                                     </span>
                                   </div>
                                 </div>
                               </div>
                             ) : sectionKey === "social" ? (
-                              <div className="mt-3 pt-3 border-t border-slate-100 space-y-3">
+                              <div className="mt-3 pt-3 border-t border-line space-y-3">
                                 {/* Title and Subtitle */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                   <div>
-                                    <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                    <label className="block text-xs font-semibold text-ink mb-1">
                                       Tile Heading (Default: &quot;{meta.defaultTitle}&quot;)
                                     </label>
                                     <input
@@ -1068,11 +1033,11 @@ export default function BrandingClient({
                                       value={customTitle}
                                       onChange={(e) => handleUpdateSectionTitle(sectionKey, e.target.value)}
                                       placeholder={meta.defaultTitle}
-                                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                      className="w-full px-2.5 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:ring-1 focus:ring-teal-500 shadow-card"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                    <label className="block text-xs font-semibold text-ink mb-1">
                                       Tile Subtitle (Optional)
                                     </label>
                                     <input
@@ -1080,18 +1045,18 @@ export default function BrandingClient({
                                       value={customSubtitle}
                                       onChange={(e) => handleUpdateSectionSubtitle(sectionKey, e.target.value)}
                                       placeholder={meta.defaultSubtitle}
-                                      className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                      className="w-full px-2.5 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:ring-1 focus:ring-teal-500 shadow-card"
                                     />
                                   </div>
                                 </div>
 
                                 {/* Social Links Setup */}
-                                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/90 space-y-2.5">
+                                <div className="p-3 bg-surface-muted rounded-control border border-line space-y-2.5">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                                    <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
                                       <span>🌐</span> Social Channel Links
                                     </span>
-                                    <span className="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+                                    <span className="text-xs text-teal-800 font-semibold bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
                                       Only filled links appear on card
                                     </span>
                                   </div>
@@ -1099,7 +1064,7 @@ export default function BrandingClient({
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     {/* Instagram */}
                                     <div>
-                                      <label className="block text-[10px] font-bold text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                      <label className="block text-xs font-semibold text-ink mb-1 flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-pink-500"></span>
                                         Instagram Profile URL / @handle
                                       </label>
@@ -1108,13 +1073,13 @@ export default function BrandingClient({
                                         value={profile.instagramUrl || instagramUrl || ""}
                                         onChange={(e) => handleUpdateSocialLink("instagramUrl", e.target.value)}
                                         placeholder="e.g. @yourbrand or https://instagram.com/..."
-                                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                        className="w-full px-3 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:ring-1 focus:ring-teal-500 shadow-card"
                                       />
                                     </div>
 
                                     {/* X (Twitter) */}
                                     <div>
-                                      <label className="block text-[10px] font-bold text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                      <label className="block text-xs font-semibold text-ink mb-1 flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-black"></span>
                                         X (Twitter) URL / @handle
                                       </label>
@@ -1123,13 +1088,13 @@ export default function BrandingClient({
                                         value={profile.twitterUrl || twitterUrl || ""}
                                         onChange={(e) => handleUpdateSocialLink("twitterUrl", e.target.value)}
                                         placeholder="e.g. @yourbrand or https://x.com/..."
-                                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                        className="w-full px-3 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:ring-1 focus:ring-teal-500 shadow-card"
                                       />
                                     </div>
 
                                     {/* Facebook */}
                                     <div>
-                                      <label className="block text-[10px] font-bold text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                      <label className="block text-xs font-semibold text-ink mb-1 flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-blue-600"></span>
                                         Facebook Page URL
                                       </label>
@@ -1138,13 +1103,13 @@ export default function BrandingClient({
                                         value={profile.facebookUrl || facebookUrl || ""}
                                         onChange={(e) => handleUpdateSocialLink("facebookUrl", e.target.value)}
                                         placeholder="e.g. https://facebook.com/yourpage"
-                                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                        className="w-full px-3 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:ring-1 focus:ring-teal-500 shadow-card"
                                       />
                                     </div>
 
                                     {/* YouTube */}
                                     <div>
-                                      <label className="block text-[10px] font-bold text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                      <label className="block text-xs font-semibold text-ink mb-1 flex items-center gap-1.5">
                                         <span className="w-2 h-2 rounded-full bg-red-600"></span>
                                         YouTube Channel URL
                                       </label>
@@ -1153,20 +1118,20 @@ export default function BrandingClient({
                                         value={profile.youtubeUrl || youtubeUrl || ""}
                                         onChange={(e) => handleUpdateSocialLink("youtubeUrl", e.target.value)}
                                         placeholder="e.g. https://youtube.com/@yourchannel"
-                                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                        className="w-full px-3 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:ring-1 focus:ring-teal-500 shadow-card"
                                       />
                                     </div>
                                   </div>
 
-                                  <p className="text-[10px] text-slate-500 mt-1">
+                                  <p className="text-xs text-ink-muted mt-1">
                                     💡 <strong>Smart Icon Visibility:</strong> Only channels with links entered above will show on your profile. Any platform left empty will have its icon automatically hidden.
                                   </p>
                                 </div>
                               </div>
                             ) : (
-                              <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="mt-3 pt-2.5 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 <div>
-                                  <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                  <label className="block text-xs font-semibold text-ink mb-1">
                                     Tile Heading (Default: &quot;{meta.defaultTitle}&quot;)
                                   </label>
                                   <input
@@ -1174,12 +1139,12 @@ export default function BrandingClient({
                                     value={customTitle}
                                     onChange={(e) => handleUpdateSectionTitle(sectionKey, e.target.value)}
                                     placeholder={meta.defaultTitle}
-                                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                    className="w-full px-2.5 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:ring-1 focus:ring-teal-500 shadow-card"
                                   />
                                 </div>
 
                                 <div>
-                                  <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                  <label className="block text-xs font-semibold text-ink mb-1">
                                     Tile Subtitle (Optional)
                                   </label>
                                   <input
@@ -1187,7 +1152,7 @@ export default function BrandingClient({
                                     value={customSubtitle}
                                     onChange={(e) => handleUpdateSectionSubtitle(sectionKey, e.target.value)}
                                     placeholder={meta.defaultSubtitle}
-                                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                                    className="w-full px-2.5 py-1.5 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink placeholder:text-ink-subtle focus:bg-surface focus:ring-1 focus:ring-teal-500 shadow-card"
                                   />
                                 </div>
                               </div>
@@ -1202,9 +1167,9 @@ export default function BrandingClient({
 
               {/* TAB 1: Theme & Cover */}
               {activeProfileTab === "theme" && (
-                <div className="space-y-3.5 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 animate-in fade-in">
+                <div className="space-y-3.5 p-4 bg-surface-muted/80 rounded-card border border-line animate-in fade-in">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                    <label className="block text-xs font-semibold text-ink mb-2">
                       Microsite Theme Mode
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1212,24 +1177,24 @@ export default function BrandingClient({
                       <button
                         type="button"
                         onClick={() => updateProfileField("themeStyle", "LIGHT")}
-                        className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                        className={`p-4 rounded-card border text-left transition-all cursor-pointer relative ${
                           (profile.themeStyle || "LIGHT") === "LIGHT" ||
                           profile.themeStyle === "EXECUTIVE" ||
                           profile.themeStyle === "MINIMAL" ||
                           profile.themeStyle === "VIBRANT"
-                            ? "border-teal-600 bg-teal-50/70 ring-2 ring-teal-300 shadow-xs"
-                            : "border-slate-200 bg-white hover:border-slate-300 text-slate-700"
+                            ? "border-teal-600 bg-teal-50/70 ring-2 ring-teal-300 shadow-card"
+                            : "border-line bg-surface hover:border-slate-300 text-ink"
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                          <div className="w-10 h-10 rounded-control bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
                             ☀️
                           </div>
                           <div>
-                            <span className="font-bold text-xs text-slate-900 block">
+                            <span className="font-semibold text-xs text-ink block">
                               Light Mode
                             </span>
-                            <span className="text-[11px] text-slate-500 block leading-tight mt-0.5">
+                            <span className="text-xs text-ink-muted block leading-tight mt-0.5">
                               Clean, bright & ultra-crisp modern look
                             </span>
                           </div>
@@ -1248,31 +1213,31 @@ export default function BrandingClient({
                       <button
                         type="button"
                         onClick={() => updateProfileField("themeStyle", "DARK")}
-                        className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                        className={`p-4 rounded-card border text-left transition-all cursor-pointer relative ${
                           profile.themeStyle === "DARK" || profile.themeStyle === "LUXE_DARK"
                             ? "border-teal-500 bg-slate-900 text-white ring-2 ring-teal-400 shadow-md"
-                            : "border-slate-200 bg-white hover:border-slate-300 text-slate-700"
+                            : "border-line bg-surface hover:border-slate-300 text-ink"
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-slate-800 text-indigo-300 flex items-center justify-center text-xl shrink-0">
+                          <div className="w-10 h-10 rounded-control bg-slate-800 text-teal-300 flex items-center justify-center text-xl shrink-0">
                             🌙
                           </div>
                           <div>
                             <span
-                              className={`font-bold text-xs block ${
+                              className={`font-semibold text-xs block ${
                                 profile.themeStyle === "DARK" || profile.themeStyle === "LUXE_DARK"
                                   ? "text-white"
-                                  : "text-slate-900"
+                                  : "text-ink"
                               }`}
                             >
                               Dark Mode
                             </span>
                             <span
-                              className={`text-[11px] block leading-tight mt-0.5 ${
+                              className={`text-xs block leading-tight mt-0.5 ${
                                 profile.themeStyle === "DARK" || profile.themeStyle === "LUXE_DARK"
                                   ? "text-slate-300"
-                                  : "text-slate-500"
+                                  : "text-ink-muted"
                               }`}
                             >
                               Sleek, deep obsidian luxury aesthetic
@@ -1289,15 +1254,15 @@ export default function BrandingClient({
                   </div>
 
                   {/* Brand Profile Logo */}
-                  <div className="p-3.5 bg-white rounded-2xl border border-slate-200/90 space-y-3">
+                  <div className="p-3.5 bg-surface rounded-card border border-line space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-base">🏷️</span>
                         <div>
-                          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider">
+                          <label className="block text-xs font-semibold text-ink">
                             Business Profile Logo / Avatar
                           </label>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-ink-muted">
                             Square logo displayed at the center of your profile banner.
                           </p>
                         </div>
@@ -1306,7 +1271,7 @@ export default function BrandingClient({
                         <button
                           type="button"
                           onClick={handleRemoveLogo}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Remove Logo</span>
@@ -1321,11 +1286,11 @@ export default function BrandingClient({
                           <img
                             src={logoUrl || profile.logoUrl}
                             alt="Logo preview"
-                            className="w-16 h-16 rounded-2xl object-cover border-2 border-slate-200 shadow-sm bg-white"
+                            className="w-16 h-16 rounded-card object-cover border border-line shadow-card bg-surface"
                           />
                         ) : (
                           <div
-                            className="w-16 h-16 rounded-2xl flex items-center justify-center text-xl font-black text-white shadow-sm border-2 border-slate-200"
+                            className="w-16 h-16 rounded-card flex items-center justify-center text-xl font-semibold text-white shadow-card border border-line"
                             style={{ backgroundColor: primaryColor }}
                           >
                             {tenant.name.slice(0, 1)}
@@ -1336,7 +1301,7 @@ export default function BrandingClient({
                       {/* Upload & URL options */}
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center gap-2">
-                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-bold transition-all cursor-pointer shadow-2xs">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition-all cursor-pointer shadow-card">
                             <Upload className="w-3.5 h-3.5 text-teal-600" />
                             <span>Upload Logo Photo</span>
                             <input
@@ -1346,7 +1311,7 @@ export default function BrandingClient({
                               className="hidden"
                             />
                           </label>
-                          <span className="text-[11px] text-slate-400">or paste image URL:</span>
+                          <span className="text-xs text-ink-subtle">or paste image URL:</span>
                         </div>
 
                         <input
@@ -1357,22 +1322,22 @@ export default function BrandingClient({
                             setProfile((prev) => ({ ...prev, logoUrl: e.target.value }));
                           }}
                           placeholder="https://example.com/logo.png"
-                          className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-900 focus:bg-white focus:ring-1 focus:ring-teal-500"
+                          className="w-full px-3 py-1.5 bg-surface-muted border border-slate-300 rounded-control text-xs font-medium text-ink focus:bg-surface focus:ring-1 focus:ring-teal-500"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Hero Cover Banner */}
-                  <div className="p-3.5 bg-white rounded-2xl border border-slate-200/90 space-y-3">
+                  <div className="p-3.5 bg-surface rounded-card border border-line space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-base">🖼️</span>
                         <div>
-                          <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider">
+                          <label className="block text-xs font-semibold text-ink">
                             Hero Cover Banner
                           </label>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-xs text-ink-muted">
                             Landscape photo banner displayed across the top of your microsite.
                           </p>
                         </div>
@@ -1381,7 +1346,7 @@ export default function BrandingClient({
                         <button
                           type="button"
                           onClick={handleRemoveCover}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Remove Banner</span>
@@ -1390,7 +1355,7 @@ export default function BrandingClient({
                     </div>
 
                     {profile.coverImageUrl && (
-                      <div className="relative w-full h-24 rounded-xl overflow-hidden border border-slate-200 shadow-2xs">
+                      <div className="relative w-full h-24 rounded-control overflow-hidden border border-line shadow-card">
                         <img
                           src={profile.coverImageUrl}
                           alt="Cover banner preview"
@@ -1401,7 +1366,7 @@ export default function BrandingClient({
 
                     <div className="flex-1 space-y-2">
                       <div className="flex items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-bold transition-all cursor-pointer shadow-2xs">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition-all cursor-pointer shadow-card">
                           <Upload className="w-3.5 h-3.5 text-teal-600" />
                           <span>Upload Banner Photo</span>
                           <input
@@ -1411,7 +1376,7 @@ export default function BrandingClient({
                             className="hidden"
                           />
                         </label>
-                        <span className="text-[11px] text-slate-400">or paste banner image URL:</span>
+                        <span className="text-xs text-ink-subtle">or paste banner image URL:</span>
                       </div>
 
                       <input
@@ -1419,14 +1384,14 @@ export default function BrandingClient({
                         value={profile.coverImageUrl || ""}
                         onChange={(e) => updateProfileField("coverImageUrl", e.target.value)}
                         placeholder="https://images.unsplash.com/... or your banner photo URL"
-                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-medium text-slate-900 focus:bg-white focus:ring-1 focus:ring-teal-500"
+                        className="w-full px-3 py-1.5 bg-surface-muted border border-slate-300 rounded-control text-xs font-medium text-ink focus:bg-surface focus:ring-1 focus:ring-teal-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-ink mb-1">
                         Tagline / Catchphrase
                       </label>
                       <input
@@ -1434,11 +1399,11 @@ export default function BrandingClient({
                         value={profile.tagline || ""}
                         onChange={(e) => updateProfileField("tagline", e.target.value)}
                         placeholder="e.g. Award-Winning Dental & Aesthetic Care"
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-control text-xs text-ink"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-ink mb-1">
                         Category Pill
                       </label>
                       <input
@@ -1446,13 +1411,13 @@ export default function BrandingClient({
                         value={profile.category || ""}
                         onChange={(e) => updateProfileField("category", e.target.value)}
                         placeholder="e.g. Multi-Specialty Clinic"
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-line rounded-control text-xs text-ink"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       About Us & Story Bio
                     </label>
                     <textarea
@@ -1460,7 +1425,7 @@ export default function BrandingClient({
                       value={profile.bio || ""}
                       onChange={(e) => updateProfileField("bio", e.target.value)}
                       placeholder="Describe your clinic, salon, store, or agency..."
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-control text-xs text-ink"
                     />
                   </div>
                 </div>
@@ -1468,13 +1433,13 @@ export default function BrandingClient({
 
               {/* TAB 2: UPI Payment */}
               {activeProfileTab === "upi" && (
-                <div className="space-y-3.5 p-4 bg-amber-50/60 rounded-2xl border border-amber-200 animate-in fade-in">
+                <div className="space-y-3.5 p-4 bg-amber-50/60 rounded-card border border-amber-200 animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                      <h4 className="text-xs font-semibold text-amber-950">
                         Direct UPI Pay & QR Code
                       </h4>
-                      <p className="text-[11px] text-amber-800">
+                      <p className="text-xs text-amber-800">
                         Customers can tap & pay straight to your bank via GPay, PhonePe, or Paytm.
                       </p>
                     </div>
@@ -1485,13 +1450,13 @@ export default function BrandingClient({
                         onChange={(e) => updateProfileField("enableUpi", e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600" />
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-600" />
                     </label>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-ink mb-1">
                         Merchant / Shop UPI ID *
                       </label>
                       <input
@@ -1499,11 +1464,11 @@ export default function BrandingClient({
                         value={profile.upiId || ""}
                         onChange={(e) => updateProfileField("upiId", e.target.value.trim())}
                         placeholder="e.g. apexclinic@okaxis or 9876543210@paytm"
-                        className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-mono font-bold text-slate-900 focus:ring-2 focus:ring-amber-500"
+                        className="w-full px-3 py-2 bg-surface border border-amber-300 rounded-control text-xs font-mono font-semibold text-ink focus:ring-2 focus:ring-amber-500"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-ink mb-1">
                         Payee Display Name
                       </label>
                       <input
@@ -1511,7 +1476,7 @@ export default function BrandingClient({
                         value={profile.upiPayeeName || ""}
                         onChange={(e) => updateProfileField("upiPayeeName", e.target.value)}
                         placeholder="e.g. Apex Health Clinic"
-                        className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-xs font-medium text-slate-900"
+                        className="w-full px-3 py-2 bg-surface border border-amber-300 rounded-control text-xs font-medium text-ink"
                       />
                     </div>
                   </div>
@@ -1520,13 +1485,13 @@ export default function BrandingClient({
 
               {/* TAB 3: Menu & Product Catalog */}
               {activeProfileTab === "catalog" && (
-                <div className="space-y-3.5 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 animate-in fade-in">
+                <div className="space-y-3.5 p-4 bg-surface-muted/80 rounded-card border border-line animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                      <h4 className="text-xs font-semibold text-ink">
                         Menu / Product Catalog Items
                       </h4>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs text-ink-subtle">
                         Add items, consultations, dishes, or packages with prices and photos.
                       </p>
                     </div>
@@ -1534,7 +1499,7 @@ export default function BrandingClient({
                     <button
                       type="button"
                       onClick={handleAddCatalogItem}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold transition-all shadow-card cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Item</span>
@@ -1545,12 +1510,12 @@ export default function BrandingClient({
                     {(profile.catalogItems || []).map((item) => (
                       <div
                         key={item.id}
-                        className="p-3 bg-white border border-slate-200 rounded-2xl space-y-2 relative shadow-2xs"
+                        className="p-3 bg-surface border border-line rounded-card space-y-2 relative shadow-card"
                       >
                         <button
                           type="button"
                           onClick={() => handleDeleteCatalogItem(item.id)}
-                          className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-rose-600 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                          className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-rose-600 rounded-control hover:bg-surface-muted transition-colors cursor-pointer"
                           title="Remove item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1563,7 +1528,7 @@ export default function BrandingClient({
                               value={item.name}
                               onChange={(e) => handleUpdateCatalogItem(item.id, "name", e.target.value)}
                               placeholder="Item / Service Name"
-                              className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"
+                              className="w-full px-2.5 py-1.5 bg-surface-muted border border-line rounded-control text-xs font-semibold text-ink"
                             />
                           </div>
                           <div>
@@ -1572,7 +1537,7 @@ export default function BrandingClient({
                               value={item.price || ""}
                               onChange={(e) => handleUpdateCatalogItem(item.id, "price", e.target.value)}
                               placeholder="Price e.g. ₹999"
-                              className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-teal-700"
+                              className="w-full px-2.5 py-1.5 bg-surface-muted border border-line rounded-control text-xs font-semibold text-teal-700"
                             />
                           </div>
                         </div>
@@ -1583,14 +1548,14 @@ export default function BrandingClient({
                             value={item.category || ""}
                             onChange={(e) => handleUpdateCatalogItem(item.id, "category", e.target.value)}
                             placeholder="Category e.g. Treatments, Desserts"
-                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-700"
+                            className="w-full px-2.5 py-1.5 bg-surface-muted border border-line rounded-control text-xs text-ink"
                           />
                           <input
                             type="text"
                             value={item.badge || ""}
                             onChange={(e) => handleUpdateCatalogItem(item.id, "badge", e.target.value)}
                             placeholder="Badge e.g. Bestseller, Special"
-                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-amber-700"
+                            className="w-full px-2.5 py-1.5 bg-surface-muted border border-line rounded-control text-xs text-amber-700"
                           />
                         </div>
 
@@ -1599,7 +1564,7 @@ export default function BrandingClient({
                           value={item.description || ""}
                           onChange={(e) => handleUpdateCatalogItem(item.id, "description", e.target.value)}
                           placeholder="Short description or benefits..."
-                          className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600"
+                          className="w-full px-2.5 py-1.5 bg-surface-muted border border-line rounded-control text-xs text-ink-muted"
                         />
                       </div>
                     ))}
@@ -1609,13 +1574,13 @@ export default function BrandingClient({
 
               {/* TAB 4: Appointment / Enquiry */}
               {activeProfileTab === "enquiry" && (
-                <div className="space-y-3.5 p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 animate-in fade-in">
+                <div className="space-y-3.5 p-4 bg-emerald-50/60 rounded-card border border-emerald-200 animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold text-emerald-950 uppercase tracking-wider">
+                      <h4 className="text-xs font-semibold text-emerald-950">
                         WhatsApp Appointment & Enquiry Form
                       </h4>
-                      <p className="text-[11px] text-emerald-800">
+                      <p className="text-xs text-emerald-800">
                         Sends structured customer bookings and leads directly to your WhatsApp.
                       </p>
                     </div>
@@ -1626,12 +1591,12 @@ export default function BrandingClient({
                         onChange={(e) => updateProfileField("enableEnquiryForm", e.target.checked)}
                         className="sr-only peer"
                       />
-                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600" />
+                      <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600" />
                     </label>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Recipient WhatsApp Phone Number *
                     </label>
                     <input
@@ -1639,9 +1604,9 @@ export default function BrandingClient({
                       value={profile.enquiryTargetWhatsapp || profile.whatsappNumber || ""}
                       onChange={(e) => updateProfileField("enquiryTargetWhatsapp", e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-medium text-slate-900"
+                      className="w-full px-3 py-2 bg-surface border border-emerald-300 rounded-control text-xs font-medium text-ink"
                     />
-                    <span className="text-[10px] text-slate-500 mt-1 block">
+                    <span className="text-xs text-ink-muted mt-1 block">
                       When a customer taps &quot;Send Enquiry&quot;, it opens a WhatsApp chat with their name, phone, and time pre-filled.
                     </span>
                   </div>
@@ -1650,10 +1615,10 @@ export default function BrandingClient({
 
               {/* TAB 5: Contact & Hours */}
               {activeProfileTab === "contact" && (
-                <div className="space-y-3.5 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80 animate-in fade-in">
+                <div className="space-y-3.5 p-4 bg-surface-muted/80 rounded-card border border-line animate-in fade-in">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
+                      <label className="block text-xs font-semibold text-ink mb-1">
                         Direct Phone / Mobile *
                       </label>
                       <input
@@ -1661,15 +1626,15 @@ export default function BrandingClient({
                         value={profile.contactPhone || ""}
                         onChange={(e) => handlePhoneChange(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                        className="w-full px-3 py-2 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink focus:ring-1 focus:ring-teal-500 shadow-card"
                       />
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        <label className="block text-xs font-semibold text-ink">
                           WhatsApp Number *
                         </label>
-                        <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-800 cursor-pointer select-none">
+                        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={whatsappSameAsPhone}
@@ -1681,9 +1646,9 @@ export default function BrandingClient({
                       </div>
 
                       {whatsappSameAsPhone ? (
-                        <div className="w-full px-3 py-2 bg-slate-100/90 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-between">
+                        <div className="w-full px-3 py-2 bg-surface-muted/90 border border-line rounded-control text-xs font-semibold text-ink flex items-center justify-between">
                           <span className="truncate">{profile.contactPhone || "Same as phone"}</span>
-                          <span className="text-[9px] text-teal-800 font-bold bg-teal-100/70 px-1.5 py-0.5 rounded border border-teal-300/60">
+                          <span className="text-xs text-teal-800 font-semibold bg-teal-100/70 px-1.5 py-0.5 rounded border border-teal-300/60">
                             Linked
                           </span>
                         </div>
@@ -1693,14 +1658,14 @@ export default function BrandingClient({
                           value={profile.whatsappNumber || ""}
                           onChange={(e) => updateProfileField("whatsappNumber", e.target.value)}
                           placeholder="+91 98765 43210"
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 focus:ring-1 focus:ring-teal-500 shadow-2xs"
+                          className="w-full px-3 py-2 bg-surface border border-slate-300 rounded-control text-xs font-semibold text-ink focus:ring-1 focus:ring-teal-500 shadow-card"
                         />
                       )}
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Physical Store Address
                     </label>
                     <input
@@ -1708,12 +1673,12 @@ export default function BrandingClient({
                       value={profile.address || ""}
                       onChange={(e) => updateProfileField("address", e.target.value)}
                       placeholder="e.g. 124 Anna Salai, Teynampet, Chennai"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-control text-xs text-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Operating Hours Summary
                     </label>
                     <input
@@ -1721,7 +1686,7 @@ export default function BrandingClient({
                       value={profile.businessHoursText || ""}
                       onChange={(e) => updateProfileField("businessHoursText", e.target.value)}
                       placeholder="Mon - Sat: 9:00 AM - 9:00 PM | Sun: 10:00 AM - 2:00 PM"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900"
+                      className="w-full px-3 py-2 bg-surface border border-line rounded-control text-xs text-ink"
                     />
                   </div>
                 </div>
@@ -1733,13 +1698,13 @@ export default function BrandingClient({
           {gateTemplate !== "BUSINESS_PROFILE" && (
             <div className="space-y-4">
               {gateTemplate === "GOOGLE_REVIEW" && (
-                <div className="space-y-3.5 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                <div className="space-y-3.5 bg-surface-muted/70 p-4 rounded-card border border-line">
+                  <span className="text-xs font-semibold text-ink block">
                     Google Review Settings
                   </span>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Google Review Direct Place URL *
                     </label>
                     <input
@@ -1747,20 +1712,20 @@ export default function BrandingClient({
                       value={googleReviewUrl}
                       onChange={(e) => setGoogleReviewUrl(e.target.value)}
                       placeholder="https://search.google.com/local/writereview?placeid=..."
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-control text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
                 </div>
               )}
 
               {gateTemplate === "SOCIAL_HUB" && (
-                <div className="space-y-3.5 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                <div className="space-y-3.5 bg-surface-muted/70 p-4 rounded-card border border-line">
+                  <span className="text-xs font-semibold text-ink block">
                     Social Media Links
                   </span>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Instagram Profile URL *
                     </label>
                     <input
@@ -1768,12 +1733,12 @@ export default function BrandingClient({
                       value={instagramUrl}
                       onChange={(e) => handleUpdateSocialLink("instagramUrl", e.target.value)}
                       placeholder="https://instagram.com/your_handle"
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       X (Twitter) Profile URL
                     </label>
                     <input
@@ -1781,12 +1746,12 @@ export default function BrandingClient({
                       value={twitterUrl}
                       onChange={(e) => handleUpdateSocialLink("twitterUrl", e.target.value)}
                       placeholder="https://x.com/your_handle"
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Facebook Page URL
                     </label>
                     <input
@@ -1794,12 +1759,12 @@ export default function BrandingClient({
                       value={facebookUrl}
                       onChange={(e) => handleUpdateSocialLink("facebookUrl", e.target.value)}
                       placeholder="https://facebook.com/your_page"
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       YouTube Channel URL (Optional)
                     </label>
                     <input
@@ -1807,20 +1772,20 @@ export default function BrandingClient({
                       value={youtubeUrl}
                       onChange={(e) => handleUpdateSocialLink("youtubeUrl", e.target.value)}
                       placeholder="https://youtube.com/@channel"
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
                 </div>
               )}
 
               {gateTemplate === "DELIVERY_DINING" && (
-                <div className="space-y-3.5 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                <div className="space-y-3.5 bg-surface-muted/70 p-4 rounded-card border border-line">
+                  <span className="text-xs font-semibold text-ink block">
                     Food Delivery & Takeaway Links
                   </span>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Swiggy Restaurant URL
                     </label>
                     <input
@@ -1828,12 +1793,12 @@ export default function BrandingClient({
                       value={swiggyUrl}
                       onChange={(e) => setSwiggyUrl(e.target.value)}
                       placeholder="https://www.swiggy.com/restaurants/..."
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Zomato Restaurant URL
                     </label>
                     <input
@@ -1841,12 +1806,12 @@ export default function BrandingClient({
                       value={zomatoUrl}
                       onChange={(e) => setZomatoUrl(e.target.value)}
                       placeholder="https://www.zomato.com/restaurant-slug"
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Direct Order / Takeaway Phone
                     </label>
                     <input
@@ -1854,20 +1819,20 @@ export default function BrandingClient({
                       value={deliveryPhone}
                       onChange={(e) => setDeliveryPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2 bg-surface border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
                 </div>
               )}
 
               {gateTemplate === "CUSTOM_REDIRECT" && (
-                <div className="space-y-3.5 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/80">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                <div className="space-y-3.5 bg-surface-muted/70 p-4 rounded-card border border-line">
+                  <span className="text-xs font-semibold text-ink block">
                     Online Menu & Redirection
                   </span>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Target Destination URL *
                     </label>
                     <input
@@ -1875,7 +1840,7 @@ export default function BrandingClient({
                       value={customRedirectUrl}
                       onChange={(e) => setCustomRedirectUrl(e.target.value)}
                       placeholder="https://yourbrand.com/menu.pdf"
-                      className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900"
+                      className="w-full px-3.5 py-2.5 bg-surface border border-line rounded-control text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                   </div>
                 </div>
@@ -1883,16 +1848,16 @@ export default function BrandingClient({
             </div>
           )}
 
-          <hr className="border-slate-100" />
+          <hr className="border-line" />
 
           {/* Section 4: Brand Colors & Logo */}
           <div className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="text-sm font-semibold text-ink">
               Brand Colors & Logo
             </h2>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-ink mb-1.5">
                 Primary Brand Color
               </label>
               <div className="flex items-center gap-3">
@@ -1900,13 +1865,13 @@ export default function BrandingClient({
                   type="color"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-10 h-10 rounded-xl cursor-pointer border border-slate-200 p-0.5 bg-white shadow-2xs"
+                  className="w-10 h-10 rounded-control cursor-pointer border border-line p-0.5 bg-surface shadow-card"
                 />
                 <input
                   type="text"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-28 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs uppercase font-semibold text-slate-900"
+                  className="w-28 px-3 py-2 bg-surface-muted border border-line rounded-control font-mono text-xs font-semibold text-ink"
                 />
               </div>
 
@@ -1917,13 +1882,13 @@ export default function BrandingClient({
                     key={color.hex}
                     type="button"
                     onClick={() => setPrimaryColor(color.hex)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control text-xs font-semibold bg-surface-muted hover:bg-slate-200 transition-colors cursor-pointer"
                   >
                     <span
-                      className="w-3 h-3 rounded-full shrink-0 shadow-xs"
+                      className="w-3 h-3 rounded-full shrink-0 shadow-card"
                       style={{ backgroundColor: color.hex }}
                     />
-                    <span className="text-slate-700 text-[11px]">{color.name}</span>
+                    <span className="text-ink text-xs">{color.name}</span>
                   </button>
                 ))}
               </div>
@@ -1931,21 +1896,21 @@ export default function BrandingClient({
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-ink">
                   Business Logo (Image URL or File Upload)
                 </label>
                 {(logoUrl || profile.logoUrl) && (
                   <button
                     type="button"
                     onClick={handleRemoveLogo}
-                    className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                    className="text-xs font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
                   >
                     Remove Logo
                   </button>
                 )}
               </div>
               <div className="flex items-center gap-2 mb-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-bold transition-all cursor-pointer shadow-2xs">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition-all cursor-pointer shadow-card">
                   <Upload className="w-3.5 h-3.5 text-teal-600" />
                   <span>Upload Logo File</span>
                   <input
@@ -1955,7 +1920,7 @@ export default function BrandingClient({
                     className="hidden"
                   />
                 </label>
-                <span className="text-[11px] text-slate-400">or paste hosted logo URL:</span>
+                <span className="text-xs text-ink-subtle">or paste hosted logo URL:</span>
               </div>
               <input
                 type="url"
@@ -1965,7 +1930,7 @@ export default function BrandingClient({
                   setProfile((prev) => ({ ...prev, logoUrl: e.target.value }));
                 }}
                 placeholder="https://example.com/logo.png"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900"
+                className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink"
               />
             </div>
           </div>
@@ -1974,10 +1939,10 @@ export default function BrandingClient({
             <button
               type="submit"
               disabled={isSaving}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-70 text-white font-bold rounded-2xl text-sm shadow-sm transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary hover:bg-primary-hover disabled:opacity-70 text-white font-medium rounded-control text-sm transition-colors cursor-pointer"
             >
-              <Save className="w-4 h-4 text-teal-400" />
-              <span>{isSaving ? "Saving Live..." : "Publish Gate Design Live"}</span>
+              <Save className="w-4 h-4" />
+              <span>{isSaving ? "Publishing…" : "Publish changes"}</span>
             </button>
           </div>
         </form>

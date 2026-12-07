@@ -9,7 +9,7 @@ export default async function AdminLayout({
   const user = await requireSuperAdmin();
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] print:bg-white flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-canvas print:bg-white flex flex-col lg:flex-row">
       <AdminSidebar
         user={{
           name: user.name,

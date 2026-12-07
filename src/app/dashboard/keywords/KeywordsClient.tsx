@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
+import { Badge, Button, Notice, PageHeader } from "@/components/ui";
 import {
   Tag,
   Save,
@@ -308,90 +310,37 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <div className="p-2 bg-teal-50 text-teal-700 rounded-xl">
-              <Tag className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl font-bold text-slate-900">
-              Review Keywords & Local SEO
-            </h1>
-            <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal-100 text-teal-800">
-              {isEnabled ? "Active on Gate" : "Disabled"}
-            </span>
-          </div>
-          <p className="text-sm text-slate-500 max-w-2xl">
-            Boost your Google Maps and local search rank. When customers rate 4–5
-            stars, TapGenie suggests ready-to-copy, non-repeating sentences containing
-            your high-value keywords in English, Tanglish, and regional languages.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow={isEnabled ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
+        title="Review keywords"
+        description="Help customers write better reviews. After a 4–5 star rating, TapGenie suggests ready-to-copy sentences with your keywords in English, Tanglish and regional languages."
+        actions={
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? <RefreshCw className="animate-spin" /> : <Save />}
+            {isSaving ? "Saving…" : "Save changes"}
+          </Button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={isSaving}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 active:scale-98 text-white text-sm font-semibold rounded-xl shadow-xs transition-all disabled:opacity-50 shrink-0 cursor-pointer"
-        >
-          {isSaving ? (
-            <>
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              <span>Saving...</span>
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4" />
-              <span>Save Changes</span>
-            </>
-          )}
-        </button>
-      </div>
+      {saveSuccess && <Notice tone="success" icon={<CheckCircle />} title="Keyword settings saved" />}
+      {errorMessage && <Notice tone="danger" icon={<AlertCircle />} title={errorMessage} />}
 
-      {/* Save Success Banner */}
-      {saveSuccess && (
-        <div className="flex items-center gap-2 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium animate-in fade-in duration-200">
-          <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-          <span>Keyword settings and review templates saved successfully!</span>
-        </div>
-      )}
-
-      {/* Error Alert */}
-      {errorMessage && (
-        <div className="flex items-center gap-2 p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm font-medium">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
-      {/* Pro Plan Locked Notice */}
       {!tenant.isPlanAllowed && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 animate-in fade-in">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
-              <Lock className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <strong className="text-sm font-bold">Pro & Enterprise Feature</strong>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 bg-amber-200 text-amber-900 rounded-md">
-                  Current: {tenant.plan}
-                </span>
-              </div>
-              <p className="text-xs text-amber-800/90 mt-1 leading-relaxed">
-                Smart Keyword SEO Reviews are available on <strong>Pro</strong> and <strong>Enterprise</strong> plans. Upgrade your plan to activate keyword reviews on your customer gateway.
-              </p>
-            </div>
-          </div>
-          <a
-            href="/dashboard/subscription"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold rounded-xl shrink-0 transition-colors shadow-xs"
-          >
-            <span>Upgrade to Pro</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
+        <Notice
+          tone="warning"
+          icon={<Lock />}
+          title="Review keywords are part of the Pro and Enterprise plans"
+          action={
+            <Button asChild size="sm">
+              <Link href="/dashboard/subscription">
+                See plans
+                <ArrowRight />
+              </Link>
+            </Button>
+          }
+        >
+          You&apos;re on the {tenant.plan.charAt(0) + tenant.plan.slice(1).toLowerCase()} plan. Upgrade to show keyword suggestions on your tap page.
+        </Notice>
       )}
 
       {/* Main Grid: Settings (Left) + Interactive Mobile Simulator (Right) */}
@@ -399,20 +348,20 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
         {/* Left Column: Configuration Controls */}
         <div className="lg:col-span-7 space-y-6">
           {/* Section 1: Activation Toggle & Tone */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div className="bg-surface p-6 rounded-card border border-line shadow-card space-y-5">
+            <div className="flex items-center justify-between pb-4 border-b border-line">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-semibold text-ink">
                     Smart Keyword Suggestions
                   </h3>
                   {!tenant.isPlanAllowed && (
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 inline-flex items-center gap-1">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 inline-flex items-center gap-1">
                       <Lock className="w-2.5 h-2.5" /> Pro Plan
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Enable suggested review sentences on 4–5 star ratings
                 </p>
               </div>
@@ -430,13 +379,13 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                   }}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
+                <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-600"></div>
               </label>
             </div>
 
             {/* Tone Selector */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+              <label className="block text-xs font-semibold text-ink-muted mb-2">
                 Sentence Tone & Style
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -449,16 +398,16 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                       onClick={() => {
                         setTone(t.value);
                       }}
-                      className={`p-3 text-left rounded-xl border transition-all cursor-pointer ${
+                      className={`p-3 text-left rounded-control border transition-all cursor-pointer ${
                         isSelected
                           ? "border-teal-600 bg-teal-50/60 ring-2 ring-teal-500/20"
-                          : "border-slate-200 hover:border-slate-300 bg-white"
+                          : "border-line hover:border-slate-300 bg-surface"
                       }`}
                     >
-                      <div className="text-sm font-semibold text-slate-900">
+                      <div className="text-sm font-semibold text-ink">
                         {t.label}
                       </div>
-                      <div className="text-xs text-slate-500 mt-0.5 leading-snug">
+                      <div className="text-xs text-ink-muted mt-0.5 leading-snug">
                         {t.desc}
                       </div>
                     </button>
@@ -469,14 +418,14 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
           </div>
 
           {/* Section 2: Languages Selection */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-surface p-6 rounded-card border border-line shadow-card space-y-4">
             <div className="flex items-center gap-2">
               <Languages className="w-5 h-5 text-teal-600" />
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-semibold text-ink">
                 Languages & Regional Dialects
               </h3>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               Enable the languages your customers use. In Tamil Nadu,{" "}
               <strong>Tanglish</strong> (e.g., &quot;Food taste vera level!&quot;) has high
               authenticity and converts exceptionally well on Google Reviews.
@@ -489,10 +438,10 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                 return (
                   <div
                     key={lang.code}
-                    className={`p-3 rounded-xl border transition-all ${
+                    className={`p-3 rounded-control border transition-all ${
                       isChecked
                         ? "border-teal-500 bg-teal-50/30"
-                        : "border-slate-200 bg-slate-50/50 opacity-60"
+                        : "border-line bg-surface-muted/50 opacity-60"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
@@ -504,10 +453,10 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                         className="w-4 h-4 text-teal-600 rounded-sm border-slate-300 focus:ring-teal-500 cursor-pointer"
                       />
                     </div>
-                    <div className="text-sm font-bold text-slate-900">
+                    <div className="text-sm font-semibold text-ink">
                       {lang.name}
                     </div>
-                    <div className="text-xs text-slate-500 truncate">
+                    <div className="text-xs text-ink-muted truncate">
                       {lang.nativeName}
                     </div>
 
@@ -518,10 +467,10 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                           setPrimaryLanguage(lang.code);
                           setSimLanguage(lang.code);
                         }}
-                        className={`mt-2 text-[11px] font-semibold px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
+                        className={`mt-2 text-xs font-semibold px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
                           isDefault
                             ? "bg-teal-600 text-white"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            : "bg-surface-muted text-ink-muted hover:bg-slate-200"
                         }`}
                       >
                         {isDefault ? "Primary Default" : "Set as Default"}
@@ -534,20 +483,20 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
           </div>
 
           {/* Section 3: Keyword Tag Manager */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div className="bg-surface p-6 rounded-card border border-line shadow-card space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Tag className="w-5 h-5 text-teal-600" />
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-semibold text-ink">
                   Target Business Keywords
                 </h3>
               </div>
-              <span className="text-xs text-slate-400 font-medium">
+              <span className="text-xs text-ink-subtle font-medium">
                 {keywords.length} keywords configured
               </span>
             </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               Customers see these as &quot;What did you like?&quot; options after rating you (first{" "}
               {MAX_REVIEW_ASPECTS} shown). Use short phrases a customer would tap, like
               &quot;screen replacement&quot; or &quot;fast service&quot;.
@@ -567,14 +516,14 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                     }
                   }}
                   placeholder="e.g., crispy ghee dosa, filter coffee, friendly staff..."
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900"
+                  className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => handleAddKeyword()}
                 disabled={!keywordInput.trim()}
-                className="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white rounded-xl text-sm font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-4 py-2.5 bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white rounded-control text-sm font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add</span>
@@ -599,7 +548,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                 </span>
               ))}
               {keywords.length === 0 && (
-                <div className="text-xs text-slate-400 italic py-2">
+                <div className="text-xs text-ink-subtle italic py-2">
                   No keywords added yet. Click one of the suggestions below!
                 </div>
               )}
@@ -607,8 +556,8 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
 
             {/* 1-Click Suggestions based on Business Type */}
             {initialConfig.presets.length > 0 && (
-              <div className="pt-3 border-t border-slate-100">
-                <span className="block text-xs font-bold text-slate-500 mb-2">
+              <div className="pt-3 border-t border-line">
+                <span className="block text-xs font-semibold text-ink-muted mb-2">
                   💡 Popular Suggestions for {tenant.businessType || "Your Business"}:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -620,7 +569,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                         key={idx}
                         type="button"
                         onClick={() => handleAddKeyword(preset)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-teal-100 hover:text-teal-900 text-slate-700 text-xs rounded-lg transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-surface-muted hover:bg-teal-100 hover:text-teal-900 text-ink text-xs rounded-control transition-colors cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
                         <span>{preset}</span>
@@ -632,22 +581,22 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
           </div>
 
           {/* Section 3.5: AI Local Area & City Trending Keywords */}
-          <div className="bg-gradient-to-br from-amber-50/50 via-white to-teal-50/40 p-6 rounded-2xl border border-amber-200/80 shadow-xs space-y-4">
+          <div className="bg-surface p-6 rounded-card border border-amber-200/80 shadow-card space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <div className="p-2 bg-amber-100 text-amber-700 rounded-xl mt-0.5">
+                <div className="p-2 bg-amber-100 text-amber-700 rounded-control mt-0.5">
                   <Compass className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-slate-900">
+                    <h3 className="text-base font-semibold text-ink">
                       Local Area & City Trending Keywords
                     </h3>
-                    <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-extrabold rounded-full tracking-wide uppercase">
+                    <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full tracking-wide">
                       AI Local SEO
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     Discover high-velocity searches and trending customer queries in your service location.
                   </p>
                 </div>
@@ -657,7 +606,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                 type="button"
                 onClick={() => handleFetchLocationKeywords()}
                 disabled={isFetchingLocationKw}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-500 to-teal-600 hover:from-amber-600 hover:to-teal-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-control text-xs font-semibold shadow-card transition-all cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {isFetchingLocationKw ? (
                   <>
@@ -674,13 +623,13 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
             </div>
 
             {/* Service Location Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl bg-white/80 border border-amber-200/60 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-control bg-white/80 border border-amber-200/60 text-xs">
               <div className="flex items-center gap-2 flex-1 min-w-[240px]">
                 <MapPin className="w-4 h-4 text-teal-600 shrink-0" />
                 {!isEditingLocation ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500">Service Location:</span>
-                    <strong className="text-slate-800 font-bold">
+                    <span className="text-ink-muted">Service Location:</span>
+                    <strong className="text-ink font-semibold">
                       {serviceLocation || initialConfig.detectedLocation || "Tirukazhukundram, Tamil Nadu"}
                     </strong>
                     <button
@@ -689,7 +638,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                         setTempLocationInput(serviceLocation || initialConfig.detectedLocation || "");
                         setIsEditingLocation(true);
                       }}
-                      className="text-teal-700 hover:text-teal-900 underline font-semibold cursor-pointer text-[11px] ml-1"
+                      className="text-teal-700 hover:text-teal-900 underline font-semibold cursor-pointer text-xs ml-1"
                     >
                       Change
                     </button>
@@ -701,7 +650,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                       value={tempLocationInput}
                       onChange={(e) => setTempLocationInput(e.target.value)}
                       placeholder="e.g. Tirukazhukundram, Chengalpattu, Chennai..."
-                      className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-300 rounded-lg flex-1 focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-800"
+                      className="px-2.5 py-1 text-xs bg-surface-muted border border-slate-300 rounded-control flex-1 focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                     />
                     <button
                       type="button"
@@ -710,14 +659,14 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                         setIsEditingLocation(false);
                         handleFetchLocationKeywords(tempLocationInput);
                       }}
-                      className="px-2.5 py-1 bg-teal-600 text-white rounded-lg font-semibold hover:bg-teal-700 cursor-pointer"
+                      className="px-2.5 py-1 bg-teal-600 text-white rounded-control font-semibold hover:bg-teal-700 cursor-pointer"
                     >
                       Save & Search
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsEditingLocation(false)}
-                      className="px-2 py-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                      className="px-2 py-1 text-ink-muted hover:text-ink cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -732,7 +681,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                     const toAdd = locationSuggestions.map((s) => s.keyword);
                     handleAddMultipleKeywords(toAdd);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-lg font-bold text-xs cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-control font-semibold text-xs cursor-pointer transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add All ({locationSuggestions.length})</span>
@@ -742,7 +691,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
 
             {/* Success message notice */}
             {locationSuccessMsg && (
-              <div className="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-xl p-2.5 animate-in fade-in flex items-center justify-between">
+              <div className="text-xs text-teal-800 bg-teal-50 border border-teal-200 rounded-control p-2.5 animate-in fade-in flex items-center justify-between">
                 <span>{locationSuccessMsg}</span>
                 <button
                   type="button"
@@ -756,7 +705,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
 
             {/* Error message notice */}
             {locationErrorMsg && (
-              <div className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-2.5 animate-in fade-in flex items-center justify-between">
+              <div className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-control p-2.5 animate-in fade-in flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                   <span>{locationErrorMsg}</span>
@@ -801,10 +750,10 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                     key={tab.id}
                     type="button"
                     onClick={() => setLocationFilter(tab.id)}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-1 rounded-control text-xs font-semibold cursor-pointer transition-colors ${
                       locationFilter === tab.id
-                        ? "bg-slate-900 text-white shadow-2xs"
-                        : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                        ? "bg-primary text-white shadow-card"
+                        : "bg-surface text-ink-muted hover:bg-surface-muted border border-line"
                     }`}
                   >
                     {tab.label}
@@ -823,36 +772,36 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                     return (
                       <div
                         key={idx}
-                        className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-all ${
+                        className={`flex items-center justify-between gap-3 p-3 rounded-control border transition-all ${
                           isAlreadyAdded
                             ? "bg-emerald-50/40 border-emerald-200 opacity-80"
-                            : "bg-white hover:border-teal-300 border-slate-200 shadow-2xs hover:shadow-xs"
+                            : "bg-surface hover:border-teal-300 border-line shadow-card hover:shadow-card"
                         }`}
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                              className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
                                 item.type === "TRENDING"
                                   ? "bg-amber-100 text-amber-900 border-amber-300"
                                   : item.type === "LOCAL_GEO"
                                   ? "bg-teal-100 text-teal-900 border-teal-300"
-                                  : "bg-purple-100 text-purple-900 border-purple-300"
+                                  : "bg-teal-100 text-teal-900 border-teal-300"
                               }`}
                             >
                               {item.tag}
                             </span>
-                            <span className="text-[11px] text-slate-400 truncate">
+                            <span className="text-xs text-ink-subtle truncate">
                               {item.searchIntent}
                             </span>
                           </div>
-                          <div className="font-bold text-xs sm:text-sm text-slate-900 capitalize">
+                          <div className="font-semibold text-sm text-ink capitalize">
                             {item.keyword}
                           </div>
                         </div>
 
                         {isAlreadyAdded ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2.5 py-1 rounded-lg shrink-0">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-100/70 px-2.5 py-1 rounded-control shrink-0">
                             <Check className="w-3.5 h-3.5" />
                             <span>Added</span>
                           </span>
@@ -860,7 +809,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
                           <button
                             type="button"
                             onClick={() => handleAddKeyword(item.keyword)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-2xs transition-colors shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold shadow-card transition-colors shrink-0 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add</span>
@@ -872,9 +821,9 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
               </div>
             ) : (
               !isFetchingLocationKw && (
-                <div className="text-center py-6 px-4 bg-white/70 rounded-xl border border-dashed border-amber-200 text-xs text-slate-500 space-y-1">
-                  <p className="font-semibold text-slate-700">
-                    Tap <strong className="text-amber-700 font-bold">✨ Fetch Trending Keywords</strong> above
+                <div className="text-center py-6 px-4 bg-white/70 rounded-control border border-dashed border-amber-200 text-xs text-ink-muted space-y-1">
+                  <p className="font-semibold text-ink">
+                    Tap <strong className="text-amber-700 font-semibold">✨ Fetch Trending Keywords</strong> above
                   </p>
                   <p>
                     Gemini AI will scan your location and city to surface the most popular local search queries.
@@ -885,12 +834,12 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
           </div>
 
           {/* Section 4: About the business (grounds the AI drafts) */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <div className="bg-surface p-6 rounded-card border border-line shadow-card space-y-3">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-teal-600" />
-              <h3 className="text-base font-bold text-slate-900">About Your Business</h3>
+              <h3 className="text-base font-semibold text-ink">About Your Business</h3>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-ink-muted leading-relaxed">
               One or two lines on what you sell or do. The AI uses this as background so drafts fit
               your business. It only writes about what the customer picks, never invents extra details.
             </p>
@@ -899,9 +848,9 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
               onChange={(e) => setBusinessDescription(e.target.value.slice(0, 600))}
               rows={3}
               placeholder="e.g., Mobile phone shop in Thoothukudi — new phones, accessories, screen replacement and battery repairs."
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900"
+              className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink"
             />
-            <div className="text-right text-[11px] text-slate-400">{businessDescription.length}/600</div>
+            <div className="text-right text-xs text-ink-subtle">{businessDescription.length}/600</div>
           </div>
         </div>
 
@@ -913,7 +862,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
               <div className="flex items-center gap-2">
                 <Smartphone className="w-4 h-4 text-teal-400" />
                 <span className="text-xs font-bold tracking-wider uppercase text-slate-300">
-                  Live Customer Gateway Preview
+                  Live customer page preview
                 </span>
               </div>
               <span className="text-[11px] px-2 py-0.5 rounded-full bg-teal-950 text-teal-300 border border-teal-800/80">
@@ -1065,7 +1014,7 @@ export default function KeywordsClient({ tenant, initialConfig }: KeywordsClient
             </div>
 
             {/* Explanatory footer */}
-            <div className="mt-3 p-3 bg-slate-800/80 rounded-xl text-[11px] text-slate-400 space-y-1">
+            <div className="mt-3 p-3 bg-slate-800/80 rounded-control text-xs text-ink-subtle space-y-1">
               <div className="flex items-center gap-1.5 text-slate-200 font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                 <span>Every review is the customer&apos;s own</span>

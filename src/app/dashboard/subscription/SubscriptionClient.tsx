@@ -3,6 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui";
 import {
   Check,
   CreditCard,
@@ -101,62 +102,49 @@ export default function SubscriptionClient({
 
   return (
     <div className="space-y-6 max-w-5xl">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Subscription & Plan
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Your active subscription tier, hardware quota, and included capabilities
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-            {tenant.plan} Plan Active
-          </span>
-        </div>
-      </div>
+      <PageHeader
+        title="Subscription"
+        description="Your plan, card allowance and what's included."
+      />
 
       {/* Primary Plan Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
         {/* Tier Summary Header */}
-        <div className="p-6 sm:p-8 bg-gradient-to-r from-slate-900 via-slate-800 to-teal-950 text-white">
+        <div className="p-6 sm:p-8 border-b border-line">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300 bg-teal-950/80 px-2.5 py-0.5 rounded-md border border-teal-800/80">
-                  Current Active Plan
+                <span className="text-xs font-medium text-ink-muted">
+                  Current plan
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium bg-success-soft text-success">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success" />
                   {subscription?.status || "ACTIVE"}
                 </span>
               </div>
 
-              <h2 className="text-3xl font-black tracking-tight text-white">
+              <h2 className="text-2xl font-semibold tracking-tight text-ink">
                 {activeConfig.displayName}
               </h2>
 
-              <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
+              <p className="text-sm text-ink-muted max-w-xl">
                 {activeConfig.description ||
-                  "Empowering your venue with intelligent review filtering and NFC engagement."}
+                  "Google reviews, tap cards and your mini website in one place."}
               </p>
             </div>
 
             {/* Price Badge */}
-            <div className="bg-white/10 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/15 text-right sm:text-left min-w-[180px]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 block">
-                Billing Rate
+            <div className="bg-surface-muted p-4 rounded-control text-right sm:text-left min-w-[180px]">
+              <span className="text-xs text-ink-muted block">
+                Price
               </span>
-              <div className="text-2xl sm:text-3xl font-black text-white mt-0.5">
+              <div className="text-2xl font-semibold text-ink mt-0.5">
                 {activeConfig.price === 0 ? (
                   "Custom"
                 ) : (
                   <>
                     ₹{activeConfig.price}
-                    <span className="text-xs font-normal text-slate-300 ml-1">
+                    <span className="text-xs font-normal text-ink-muted ml-1">
                       {activeConfig.billingCycle === "LIFETIME"
                         ? "(one-time)"
                         : `/${activeConfig.billingCycle.toLowerCase()}`}
@@ -164,7 +152,7 @@ export default function SubscriptionClient({
                   </>
                 )}
               </div>
-              <span className="text-[11px] text-teal-200 mt-1 block">
+              <span className="text-xs text-ink-muted mt-1 block">
                 {subscription?.billingCycle === "LIFETIME"
                   ? "Lifetime license"
                   : subscription?.currentPeriodEnd
@@ -176,19 +164,19 @@ export default function SubscriptionClient({
         </div>
 
         {/* Quota & Utilization Bar */}
-        <div className="p-6 sm:p-8 border-b border-slate-100 bg-slate-50/60">
+        <div className="p-6 sm:p-8 border-b border-line bg-surface-muted/60">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Hardware & Card Fleet Capacity
+              <h3 className="text-sm font-semibold text-ink">
+                Cards in use
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-ink-muted">
                 Active NFC cards and QR codes assigned to your business location
               </p>
             </div>
             <div className="text-right">
-              <span className="text-xs text-slate-500">Utilization: </span>
-              <strong className="text-sm font-bold text-slate-900">
+              <span className="text-xs text-ink-muted">Utilization: </span>
+              <strong className="text-sm font-semibold text-ink">
                 {tenant.activeCards} / {tenant.maxCards} Cards
               </strong>{" "}
               <span className="text-xs text-teal-700 font-semibold">({quotaPercent}%)</span>
@@ -202,13 +190,13 @@ export default function SubscriptionClient({
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex items-center justify-between text-xs text-ink-muted">
             <span>{remainingSlots} activation slots available</span>
             <Link
               href="/dashboard/cards"
               className="text-teal-700 hover:text-teal-800 font-semibold inline-flex items-center gap-1"
             >
-              <span>Manage Fleet</span>
+              <span>Manage cards</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -216,64 +204,64 @@ export default function SubscriptionClient({
 
         {/* Plan Capabilities & Features Included */}
         <div className="p-6 sm:p-8 space-y-4">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+          <h3 className="text-sm font-semibold text-ink">
             Included Plan Features & Entitlements
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <CreditCard className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
-                  Hardware Fleet Allowance
+                <strong className="text-xs font-semibold text-ink block">
+                  Card allowance
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Up to <strong>{activeConfig.maxCards > 1000 ? "Unlimited" : activeConfig.maxCards}</strong> pre-printed NFC review cards, stands, and table pucks.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
-                  Smart Rating Gate
+                <strong className="text-xs font-semibold text-ink block">
+                  Private feedback
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Routes 4-5 star positive customers to Google Reviews while capturing 1-3 star feedback privately.
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Customers can send you feedback privately from your tap page, so you can follow up.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
-                  Dynamic Gate Templates (4 Modes)
+                <strong className="text-xs font-semibold text-ink block">
+                  Tap page options
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {activeConfig.multiGateTemplates
-                    ? "Full access to 4 dynamic gate templates: Google Review Smart Gate, Social Media Hub (Instagram & Facebook), Swiggy & Zomato Delivery Hub, and Direct Online Menu Redirection."
-                    : "Standard Google Review Smart Gate. (Upgrade to Pro for Social Hub, Swiggy/Zomato & Online Menu)."}
+                    ? "All tap page options: Google Review, Social Links, Swiggy & Zomato delivery and Online Menu."
+                    : "Google Review page. Upgrade for Social Links, Swiggy/Zomato delivery and Online Menu."}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Smart Keyword SEO Reviews (English, Tanglish & Regional)
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {activeConfig.keywordSuggestions
                     ? "Full access to smart keyword review generation. Generates authentic, non-repeating reviews with 1-click copy for 4-5★ ratings."
                     : "Standard rating without review templates. (Upgrade to Pro for Smart Keyword SEO Reviews in English, Tanglish & native languages)."}
@@ -281,15 +269,15 @@ export default function SubscriptionClient({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <MapPin className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
-                  Google Hub & Gemini AI Command Center
+                <strong className="text-xs font-semibold text-ink block">
+                  Google Profile & AI replies
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {activeConfig.googleHub
                     ? "Full access to Google Business Profile management, Gemini AI review replies, Maps Q&A grounding, live menu sync, and search analytics."
                     : "Standard Google Review redirect only. (Upgrade to Pro for full Google Business Profile management & Gemini AI auto-replies)."}
@@ -297,15 +285,15 @@ export default function SubscriptionClient({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <Palette className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Custom Branding & Theming
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {activeConfig.customBranding
                     ? "Full control over custom primary brand colors, greeting titles, and themes."
                     : "Standard TapGenie themed rating flow."}
@@ -313,15 +301,15 @@ export default function SubscriptionClient({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <BellRing className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Urgent Feedback & Webhook Alerts
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {activeConfig.webhookAlerts
                     ? "Real-time email and webhook alerts dispatched when a customer submits negative feedback."
                     : "Standard in-app feedback resolution inbox."}
@@ -329,29 +317,29 @@ export default function SubscriptionClient({
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <QrCode className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Thematic Vector QR Generator (SVG & PNG)
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Full access to industry vector templates (Dentist, Salon, Café, Gym, Boutique) with custom SVG centerpieces, custom brand gradients, and high-resolution print downloads.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
+            <div className="flex items-start gap-3 p-4 rounded-card bg-surface-muted border border-line">
+              <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-700 border border-teal-200/60 flex items-center justify-center shrink-0">
                 <Calendar className="w-4 h-4" />
               </div>
               <div>
-                <strong className="text-xs font-bold text-slate-900 block">
+                <strong className="text-xs font-semibold text-ink block">
                   Analytics Retention
                 </strong>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   <strong>{activeConfig.analyticsRetDays} days</strong> of device OS, tap timeline, and outcome history stored.
                 </p>
               </div>

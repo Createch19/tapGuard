@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Button, PageHeader } from "@/components/ui";
 import {
   CreditCard,
   QrCode,
@@ -94,17 +95,17 @@ const TEMPLATE_PRESETS = [
     id: "DELIVERY_DINING" as GateTemplateType,
     name: "Swiggy & Zomato Delivery",
     badge: "Food & Delivery Hub",
-    description: "Branded delivery gateway with Swiggy, Zomato, phone takeaway & offers",
+    description: "Branded delivery page with Swiggy, Zomato, phone takeaway & offers",
     icon: "🛵",
-    borderActive: "border-rose-500 bg-rose-50/70 ring-2 ring-rose-300",
+    borderActive: "border-primary bg-primary-soft ring-2 ring-primary/20",
   },
   {
     id: "GOOGLE_REVIEW" as GateTemplateType,
-    name: "Google Review Smart Gate",
+    name: "Google Review",
     badge: "Reviews & SEO",
-    description: "5-Star rating gate with AI review sentences & negative feedback capture",
+    description: "Google review page with AI review suggestions and a private feedback form",
     icon: "⭐",
-    borderActive: "border-amber-500 bg-amber-50/70 ring-2 ring-amber-300",
+    borderActive: "border-primary bg-primary-soft ring-2 ring-primary/20",
   },
   {
     id: "SOCIAL_HUB" as GateTemplateType,
@@ -112,7 +113,7 @@ const TEMPLATE_PRESETS = [
     badge: "Social Following",
     description: "Direct customer access to your Instagram, Facebook, and YouTube channels",
     icon: "📱",
-    borderActive: "border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-300",
+    borderActive: "border-primary bg-primary-soft ring-2 ring-primary/20",
   },
   {
     id: "CUSTOM_REDIRECT" as GateTemplateType,
@@ -120,7 +121,7 @@ const TEMPLATE_PRESETS = [
     badge: "Online Menu & Web",
     description: "Display an interactive menu card, PDF catalog, or direct instant redirect",
     icon: "📖",
-    borderActive: "border-purple-500 bg-purple-50/70 ring-2 ring-purple-300",
+    borderActive: "border-primary bg-primary-soft ring-2 ring-primary/20",
   },
   {
     id: "BUSINESS_PROFILE" as GateTemplateType,
@@ -128,7 +129,7 @@ const TEMPLATE_PRESETS = [
     badge: "Full Microsite",
     description: "Customized mobile website with UPI payments, product catalog, enquiry & languages",
     icon: "🏢",
-    borderActive: "border-teal-500 bg-teal-50/70 ring-2 ring-teal-300",
+    borderActive: "border-primary bg-primary-soft ring-2 ring-primary/20",
   },
 ];
 
@@ -338,7 +339,7 @@ export default function CardsClient({
         }))
       );
       setShowResetAllModal(false);
-      showToast("All cards reset to default business gate!");
+      showToast("All cards reset to your default tap page.");
     } catch {
       alert("Failed to reset cards.");
     } finally {
@@ -453,13 +454,13 @@ export default function CardsClient({
           : tenantDefaults.gateTemplate === "CUSTOM_REDIRECT"
           ? "Digital Menu"
           : tenantDefaults.gateTemplate === "BUSINESS_PROFILE"
-          ? "Business Profile Microsite"
+          ? "Mini website"
           : "Google Review";
 
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-muted text-ink border border-line">
           <Sparkles className="w-3 h-3 text-teal-600" />
-          <span>Default: {defaultName}</span>
+          <span>{defaultName} (default)</span>
         </span>
       );
     }
@@ -468,134 +469,108 @@ export default function CardsClient({
 
     if (t === "BUSINESS_PROFILE") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200">
           <Sparkles className="w-3 h-3 text-teal-600" />
-          <span>🏢 Business Profile Microsite</span>
+          <span>Mini website</span>
         </span>
       );
     }
 
     if (t === "DELIVERY_DINING") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
           <Utensils className="w-3 h-3 text-rose-600" />
-          <span>🛵 Swiggy & Zomato Delivery</span>
+          <span>Delivery apps</span>
         </span>
       );
     }
 
     if (t === "GOOGLE_REVIEW") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
           <Star className="w-3 h-3 text-amber-500 fill-amber-400" />
-          <span>⭐ Google Review {card.smartGateEnabled ? "(Smart 5★)" : "(Direct)"}</span>
+          <span>Google review{card.smartGateEnabled ? "" : " (direct)"}</span>
         </span>
       );
     }
 
     if (t === "SOCIAL_HUB") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-          <Layers className="w-3 h-3 text-indigo-600" />
-          <span>📱 Social Media Hub</span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+          <Layers className="w-3 h-3 text-teal-600" />
+          <span>Social links</span>
         </span>
       );
     }
 
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
-        <Globe className="w-3 h-3 text-purple-600" />
-        <span>📖 Digital Menu {card.customRedirectDirect ? "(Direct)" : "(Gate)"}</span>
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+        <Globe className="w-3 h-3 text-teal-600" />
+        <span>Menu / link{card.customRedirectDirect ? " (direct)" : ""}</span>
       </span>
     );
   };
 
   return (
     <div className="space-y-6">
-      {/* Toast Notification */}
       {actionMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2 animate-in fade-in slide-in-from-bottom-2">
-          <CheckCircle className="w-4 h-4 text-emerald-400" />
-          <span>{actionMessage}</span>
+        <div role="status" className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-control bg-ink px-4 py-3 text-sm text-white shadow-pop">
+          <CheckCircle className="size-4 text-teal-300" />
+          {actionMessage}
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-            <span>NFC Cards & Dynamic Gate Touchpoints</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Assign dynamic gate templates (Swiggy & Zomato Delivery, Google Review Smart Gate, Social Hub) per card with zero reprinting
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="text-right hidden xl:block mr-2">
-            <span className="text-[11px] text-slate-400 block font-semibold uppercase tracking-wider">
-              Active Inventory
-            </span>
-            <span className="text-xs font-bold text-slate-800">
-              {activeCardsCount} of {maxCards} Cards
-            </span>
-          </div>
-
-          {/* Reset All to Business Default */}
-          <button
-            onClick={() => setShowResetAllModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold transition-all shadow-2xs"
-            title="Reset all cards to company default gate template"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset All to Default</span>
-          </button>
-
-          {/* Bulk Update All Cards */}
-          <button
-            onClick={() => {
-              setBulkMode("ALL");
-              setBulkTemplate("DELIVERY_DINING");
-              setBulkSwiggyUrl(tenantDefaults.swiggyUrl || "");
-              setBulkZomatoUrl(tenantDefaults.zomatoUrl || "");
-              setBulkDeliveryPhone(tenantDefaults.deliveryPhone || "");
-              setBulkDeliveryOffer(tenantDefaults.deliveryOfferText || "");
-              setShowBulkModal(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-xl text-xs font-semibold transition-all shadow-2xs"
-            title="Batch configure template for all cards"
-          >
-            <Sliders className="w-3.5 h-3.5 text-teal-600" />
-            <span>Batch Assign All Cards</span>
-          </button>
-
-          <Link
-            href="/dashboard/qr-studio"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white rounded-xl text-xs font-semibold transition-all shadow-2xs"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>QR Studio</span>
-          </Link>
-
-          <Link
-            href="/claim"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold transition-all shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Claim New Card</span>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={<span>{activeCardsCount} of {maxCards} cards active</span>}
+        title="Cards & NFC"
+        description="Choose what each card opens — Google review, delivery apps, social links, menu or mini website — without reprinting."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setShowResetAllModal(true)} title="Reset all cards to your default tap page">
+              <RotateCcw />
+              Reset all
+            </Button>
+            <Button
+              variant="secondary"
+              title="Set what all cards open"
+              onClick={() => {
+                setBulkMode("ALL");
+                setBulkTemplate("DELIVERY_DINING");
+                setBulkSwiggyUrl(tenantDefaults.swiggyUrl || "");
+                setBulkZomatoUrl(tenantDefaults.zomatoUrl || "");
+                setBulkDeliveryPhone(tenantDefaults.deliveryPhone || "");
+                setBulkDeliveryOffer(tenantDefaults.deliveryOfferText || "");
+                setShowBulkModal(true);
+              }}
+            >
+              <Sliders />
+              Set all cards
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/dashboard/qr-studio">
+                <QrCode />
+                QR Studio
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/claim">
+                <Plus />
+                Claim card
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* Floating Bulk Action Bar when cards are selected */}
       {selectedCardIds.length > 0 && (
-        <div className="bg-slate-900 text-white p-3.5 px-5 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-3 animate-in fade-in slide-in-from-top-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-primary/20 bg-primary-soft px-5 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded-lg bg-teal-500 text-slate-950 font-bold text-xs flex items-center justify-center">
+            <span className="flex size-6 items-center justify-center rounded-control bg-primary text-xs font-semibold text-white">
               {selectedCardIds.length}
             </span>
-            <span className="text-xs font-medium text-slate-200">
-              card(s) selected:
+            <span className="text-sm font-medium text-ink">
+              card(s) selected
             </span>
           </div>
 
@@ -611,10 +586,10 @@ export default function CardsClient({
                 setBulkDeliveryOffer(tenantDefaults.deliveryOfferText || "");
                 setShowBulkModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold shadow-xs"
+              className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-muted"
             >
               <Utensils className="w-3 h-3" />
-              <span>🛵 Swiggy & Zomato Delivery</span>
+              <span>Swiggy & Zomato Delivery</span>
             </button>
 
             {/* Quick Set to Google Review */}
@@ -625,10 +600,10 @@ export default function CardsClient({
                 setBulkGoogleUrl(tenantDefaults.googleReviewUrl || "");
                 setShowBulkModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-semibold shadow-xs"
+              className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-muted"
             >
               <Star className="w-3 h-3" />
-              <span>⭐ Google Review Gate</span>
+              <span>Google Review</span>
             </button>
 
             {/* Quick Set to Social Hub */}
@@ -638,10 +613,10 @@ export default function CardsClient({
                 setBulkTemplate("SOCIAL_HUB");
                 setShowBulkModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs"
+              className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-muted"
             >
               <Layers className="w-3 h-3" />
-              <span>📱 Social Hub</span>
+              <span>Social Hub</span>
             </button>
 
             {/* Reset Selected to Default */}
@@ -674,7 +649,7 @@ export default function CardsClient({
                   setIsUpdating(false);
                 }
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-medium"
+              className="inline-flex h-8 items-center gap-1 rounded-control px-2.5 text-xs font-medium text-ink-muted hover:bg-surface"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset to Default</span>
@@ -684,33 +659,33 @@ export default function CardsClient({
       )}
 
       {/* Search & Stats Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface p-4 rounded-card border border-line shadow-card">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search by code, label, or URL..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900"
+            className="w-full pl-9 pr-4 py-2 bg-surface-muted border border-line rounded-control text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink"
           />
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-slate-500">
+        <div className="flex items-center gap-3 text-xs text-ink-muted">
           <span>
-            Showing <strong className="text-slate-800">{filteredCards.length}</strong> of{" "}
+            Showing <strong className="text-ink">{filteredCards.length}</strong> of{" "}
             {cards.length} cards
           </span>
         </div>
       </div>
 
       {/* Cards Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
         {filteredCards.length === 0 ? (
           <div className="text-center py-12 px-4">
             <CreditCard className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-700">No cards found</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+            <h3 className="text-base font-semibold text-ink">No cards found</h3>
+            <p className="text-xs text-ink-subtle mt-1 max-w-sm mx-auto">
               {search
                 ? "No NFC cards matched your search query. Try another term."
                 : "You don't have any cards claimed yet. Claim your first card to get started."}
@@ -718,27 +693,27 @@ export default function CardsClient({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-600">
-              <thead className="bg-slate-50/80 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+            <table className="w-full whitespace-nowrap text-left text-sm text-ink-muted">
+              <thead className="bg-surface-muted/80 border-b border-line text-ink-muted font-semibold text-xs">
                 <tr>
-                  <th className="py-3.5 px-4 w-10 text-center">
+                  <th className="py-3 px-3 w-10 text-center">
                     <button onClick={handleSelectAll} className="cursor-pointer">
                       {selectedCardIds.length === filteredCards.length && filteredCards.length > 0 ? (
                         <CheckSquare className="w-4 h-4 text-teal-600" />
                       ) : (
-                        <Square className="w-4 h-4 text-slate-300 hover:text-slate-500" />
+                        <Square className="w-4 h-4 text-slate-300 hover:text-ink-muted" />
                       )}
                     </button>
                   </th>
-                  <th className="py-3.5 px-4">Card / Placement</th>
-                  <th className="py-3.5 px-4">Dynamic Gate Template</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Tap Target URL</th>
-                  <th className="py-3.5 px-4 text-center">Total Taps</th>
+                  <th className="py-3 px-3">Card / Placement</th>
+                  <th className="py-3 px-3">Opens</th>
+                  <th className="py-3 px-3">Status</th>
+                  <th className="hidden py-3 px-3 2xl:table-cell">Tap link</th>
+                  <th className="py-3 px-3 text-center">Taps</th>
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {filteredCards.map((card) => {
                   const tapUrl = `${baseUrl}/tap/${card.urlSlug}`;
                   const isSelected = selectedCardIds.includes(card.id);
@@ -746,12 +721,12 @@ export default function CardsClient({
                   return (
                     <tr
                       key={card.id}
-                      className={`hover:bg-slate-50/60 transition-colors ${
+                      className={`hover:bg-surface-muted/60 transition-colors ${
                         isSelected ? "bg-teal-50/30" : ""
                       }`}
                     >
                       {/* Checkbox */}
-                      <td className="py-4 px-4 text-center">
+                      <td className="py-3 px-3 text-center">
                         <button
                           onClick={() => handleToggleSelect(card.id)}
                           className="cursor-pointer"
@@ -759,29 +734,29 @@ export default function CardsClient({
                           {isSelected ? (
                             <CheckSquare className="w-4 h-4 text-teal-600" />
                           ) : (
-                            <Square className="w-4 h-4 text-slate-300 hover:text-slate-500" />
+                            <Square className="w-4 h-4 text-slate-300 hover:text-ink-muted" />
                           )}
                         </button>
                       </td>
 
                       {/* Code & Label */}
-                      <td className="py-4 px-4">
+                      <td className="py-3 px-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">
+                          <div className="w-9 h-9 rounded-control bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center font-mono font-semibold text-xs shrink-0">
                             {card.shortCode.slice(-3)}
                           </div>
                           <div>
-                            <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                            <div className="font-semibold text-ink flex items-center gap-1.5">
                               <span>{card.label || "Untitled Stand"}</span>
                               <button
                                 onClick={() => handleOpenEditModal(card)}
                                 title="Edit Placement & Template"
-                                className="text-slate-400 hover:text-teal-600"
+                                className="text-ink-subtle hover:text-teal-600"
                               >
                                 <Edit2 className="w-3 h-3" />
                               </button>
                             </div>
-                            <div className="text-[11px] font-mono text-slate-400 font-medium">
+                            <div className="text-xs font-mono text-ink-subtle font-medium">
                               Code: {card.shortCode}
                             </div>
                           </div>
@@ -789,13 +764,13 @@ export default function CardsClient({
                       </td>
 
                       {/* Dynamic Gate Template Badge & Quick Edit */}
-                      <td className="py-4 px-4">
+                      <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
                           {renderGateBadge(card)}
                           <button
                             onClick={() => handleOpenEditModal(card)}
-                            className="p-1 text-slate-400 hover:text-teal-700 rounded-md hover:bg-slate-100 transition-colors"
-                            title="Change Gate Template"
+                            className="p-1 text-ink-subtle hover:text-teal-700 rounded-md hover:bg-surface-muted transition-colors"
+                            title="Change what this card opens"
                           >
                             <Sliders className="w-3.5 h-3.5" />
                           </button>
@@ -803,27 +778,27 @@ export default function CardsClient({
                       </td>
 
                       {/* Status */}
-                      <td className="py-4 px-4">
+                      <td className="py-3 px-3">
                         {card.status === "ACTIVE" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-muted text-ink-muted border border-line">
                             Paused
                           </span>
                         )}
                       </td>
 
-                      {/* URL Slug & Copy */}
-                      <td className="py-4 px-4">
-                        <div className="flex items-center gap-2 font-mono text-[11px] text-slate-600 bg-slate-50 py-1 px-2.5 rounded-lg border border-slate-200/80 max-w-[220px]">
+                      {/* URL Slug & Copy (wide screens; copy button sits in Actions otherwise) */}
+                      <td className="hidden py-3 px-3 2xl:table-cell">
+                        <div className="flex items-center gap-2 font-mono text-xs text-ink-muted bg-surface-muted py-1 px-2.5 rounded-control border border-line max-w-[160px]">
                           <span className="truncate">{tapUrl}</span>
                           <button
                             onClick={() => handleCopy(tapUrl, card.id)}
                             title="Copy Tap URL"
-                            className="text-slate-400 hover:text-teal-600 shrink-0 cursor-pointer"
+                            className="text-ink-subtle hover:text-teal-600 shrink-0 cursor-pointer"
                           >
                             {copiedId === card.id ? (
                               <CheckCircle className="w-3.5 h-3.5 text-teal-600" />
@@ -835,29 +810,38 @@ export default function CardsClient({
                       </td>
 
                       {/* Total Taps */}
-                      <td className="py-4 px-4 text-center">
-                        <span className="font-bold text-slate-800 text-sm">
+                      <td className="py-3 px-3 text-center">
+                        <span className="font-semibold text-ink text-sm">
                           {card.tapCount}
                         </span>
                       </td>
 
                       {/* Actions */}
-                      <td className="py-4 px-5 text-right">
+                      <td className="py-3 px-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Edit Card & Template button */}
                           <button
                             onClick={() => handleOpenEditModal(card)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 font-semibold transition-colors"
-                            title="Edit Card & Gate Template"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-control text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 font-semibold transition-colors"
+                            title="Edit card"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                             <span>Edit</span>
                           </button>
 
+                          {/* Copy link (when the link column is hidden) */}
+                          <button
+                            onClick={() => handleCopy(tapUrl, card.id)}
+                            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted border border-line transition-colors 2xl:hidden"
+                            title="Copy tap link"
+                          >
+                            {copiedId === card.id ? <CheckCircle className="w-4 h-4 text-teal-600" /> : <Copy className="w-4 h-4" />}
+                          </button>
+
                           {/* QR Code Modal Button */}
                           <button
                             onClick={() => setSelectedQrCard(card)}
-                            className="p-1.5 rounded-lg text-slate-600 hover:text-teal-700 hover:bg-teal-50 border border-slate-200 transition-colors"
+                            className="p-1.5 rounded-control text-ink-muted hover:text-teal-700 hover:bg-teal-50 border border-line transition-colors"
                             title="Generate QR Code"
                           >
                             <QrCode className="w-4 h-4" />
@@ -868,7 +852,7 @@ export default function CardsClient({
                             href={`/tap/${card.urlSlug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors"
+                            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted border border-line transition-colors"
                             title="Test Tap Experience (Customer View)"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -878,7 +862,7 @@ export default function CardsClient({
                           <button
                             disabled={isUpdating}
                             onClick={() => handleToggleStatus(card)}
-                            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors"
+                            className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted border border-line transition-colors"
                             title={
                               card.status === "ACTIVE"
                                 ? "Pause Card"
@@ -905,26 +889,26 @@ export default function CardsClient({
       {/* UNIFIED MODAL: Edit NFC Card Placement & Gate Template */}
       {editingCard && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-in fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl p-5 sm:p-7 max-w-xl w-full border border-slate-200 shadow-2xl relative my-8 max-h-[92vh] overflow-y-auto">
+          <div className="bg-surface rounded-card p-5 sm:p-7 max-w-xl w-full border border-line shadow-2xl relative my-8 max-h-[92vh] overflow-y-auto">
             <button
               onClick={() => setEditingCard(null)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+              className="absolute top-5 right-5 text-ink-subtle hover:text-ink-muted p-1 rounded-control"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5 pr-8">
+            <div className="flex items-center justify-between pb-4 border-b border-line mb-5 pr-8">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center font-bold text-base">
+                <div className="w-11 h-11 rounded-card bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center font-semibold text-base">
                   <CreditCard className="w-6 h-6 text-teal-600" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Edit Card & Gate Template
+                  <h3 className="text-base font-semibold text-ink">
+                    Edit card
                   </h3>
-                  <p className="text-xs text-slate-500">
-                    Hardware Code: <span className="font-mono font-bold text-slate-700">{editingCard.shortCode}</span>
+                  <p className="text-xs text-ink-muted">
+                    Hardware Code: <span className="font-mono font-semibold text-ink">{editingCard.shortCode}</span>
                   </p>
                 </div>
               </div>
@@ -933,7 +917,7 @@ export default function CardsClient({
                 href={`/tap/${editingCard.urlSlug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold"
                 title="Preview live tap landing"
               >
                 <span>Live Test</span>
@@ -945,7 +929,7 @@ export default function CardsClient({
               {/* Card Placement Label & Status */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Card Placement Label *
                   </label>
                   <input
@@ -954,17 +938,17 @@ export default function CardsClient({
                     value={formLabel}
                     onChange={(e) => setFormLabel(e.target.value)}
                     placeholder="e.g. Table 4, Billing Counter, Bar"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900 font-medium"
+                    className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-xs focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink font-medium"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-ink mb-1">
                     Card Status
                   </label>
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as "ACTIVE" | "DEACTIVATED")}
-                    className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-teal-500 focus:bg-white text-slate-900 font-semibold"
+                    className="w-full px-3 py-2.5 bg-surface-muted border border-line rounded-control text-xs focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink font-semibold"
                   >
                     <option value="ACTIVE">Active</option>
                     <option value="DEACTIVATED">Paused</option>
@@ -974,17 +958,17 @@ export default function CardsClient({
 
               {/* Choose Mode: Business Default VS Card Template Override */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                  Gate Mode
+                <label className="block text-xs font-semibold text-ink mb-2">
+                  What this card opens
                 </label>
-                <div className="grid grid-cols-2 gap-2.5 p-1 bg-slate-100 rounded-2xl">
+                <div className="grid grid-cols-2 gap-2.5 p-1 bg-surface-muted rounded-card">
                   <button
                     type="button"
                     onClick={() => setFormOverrideGate(false)}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`py-2.5 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer ${
                       !formOverrideGate
-                        ? "bg-white text-teal-800 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-surface text-teal-800 shadow-card"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     🏢 Inherit Business Default
@@ -992,10 +976,10 @@ export default function CardsClient({
                   <button
                     type="button"
                     onClick={() => setFormOverrideGate(true)}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`py-2.5 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer ${
                       formOverrideGate
-                        ? "bg-white text-teal-800 shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-surface text-teal-800 shadow-card"
+                        : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     ⚡ Card Template Override
@@ -1004,20 +988,20 @@ export default function CardsClient({
               </div>
 
               {!formOverrideGate ? (
-                <div className="p-4 rounded-2xl bg-teal-50/70 border border-teal-200/80 space-y-1.5">
-                  <div className="flex items-center gap-2 text-teal-900 font-bold text-xs">
+                <div className="p-4 rounded-card bg-teal-50/70 border border-teal-200/80 space-y-1.5">
+                  <div className="flex items-center gap-2 text-teal-900 font-semibold text-xs">
                     <Sparkles className="w-4 h-4 text-teal-600 shrink-0" />
-                    <span>Inheriting Company Default Gate Template</span>
+                    <span>Using your default tap page</span>
                   </div>
                   <p className="text-xs text-teal-800 leading-relaxed">
-                    This card automatically follows your company template set in <strong className="text-teal-950">Branding Gate</strong> (currently {tenantDefaults.gateTemplate || "Google Review Smart Gate"}). Whenever you update your branding, this card updates automatically.
+                    This card automatically follows your company template set in <strong className="text-teal-950">Tap Page Design</strong> (currently {tenantDefaults.gateTemplate || "Google Review"}). Whenever you update your branding, this card updates automatically.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4 pt-1 animate-in fade-in">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                      Select Dynamic Gate Template for this Card
+                    <label className="block text-xs font-semibold text-ink mb-2">
+                      Choose what this card opens
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {TEMPLATE_PRESETS.map((preset) => {
@@ -1027,19 +1011,19 @@ export default function CardsClient({
                             key={preset.id}
                             type="button"
                             onClick={() => setFormGateTemplate(preset.id)}
-                            className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative ${
+                            className={`p-3.5 rounded-card border text-left transition-all cursor-pointer relative ${
                               isSelected
                                 ? preset.borderActive
-                                : "border-slate-200 hover:border-slate-300 bg-white"
+                                : "border-line hover:border-slate-300 bg-surface"
                             }`}
                           >
                             <div className="flex items-start gap-2.5">
                               <span className="text-2xl shrink-0">{preset.icon}</span>
                               <div>
-                                <span className="font-bold text-xs text-slate-900 block">
+                                <span className="font-semibold text-xs text-ink block">
                                   {preset.name}
                                 </span>
-                                <span className="text-[11px] text-slate-500 leading-tight block mt-0.5">
+                                <span className="text-xs text-ink-muted leading-tight block mt-0.5">
                                   {preset.description}
                                 </span>
                               </div>
@@ -1057,15 +1041,15 @@ export default function CardsClient({
 
                   {/* 1. SWIGGY & ZOMATO DELIVERY TEMPLATE FIELDS */}
                   {formGateTemplate === "DELIVERY_DINING" && (
-                    <div className="p-4 bg-rose-50/60 border border-rose-200 rounded-2xl space-y-3 animate-in fade-in">
-                      <div className="flex items-center gap-2 text-rose-950 font-bold text-xs">
+                    <div className="p-4 bg-rose-50/60 border border-rose-200 rounded-card space-y-3 animate-in fade-in">
+                      <div className="flex items-center gap-2 text-rose-950 font-semibold text-xs">
                         <Utensils className="w-4 h-4 text-rose-600" />
                         <span>Swiggy & Zomato Delivery Portal Settings</span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-ink mb-1">
                             Swiggy Restaurant URL
                           </label>
                           <input
@@ -1073,12 +1057,12 @@ export default function CardsClient({
                             value={formSwiggyUrl}
                             onChange={(e) => setFormSwiggyUrl(e.target.value)}
                             placeholder="https://www.swiggy.com/restaurants/..."
-                            className="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                            className="w-full px-3 py-2 bg-surface border border-rose-200 rounded-control text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-ink mb-1">
                             Zomato Restaurant URL
                           </label>
                           <input
@@ -1086,14 +1070,14 @@ export default function CardsClient({
                             value={formZomatoUrl}
                             onChange={(e) => setFormZomatoUrl(e.target.value)}
                             placeholder="https://www.zomato.com/..."
-                            className="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                            className="w-full px-3 py-2 bg-surface border border-rose-200 rounded-control text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-ink mb-1">
                             Direct Takeaway Phone (Optional)
                           </label>
                           <input
@@ -1101,12 +1085,12 @@ export default function CardsClient({
                             value={formDeliveryPhone}
                             onChange={(e) => setFormDeliveryPhone(e.target.value)}
                             placeholder="+91 98765 43210"
-                            className="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                            className="w-full px-3 py-2 bg-surface border border-rose-200 rounded-control text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-ink mb-1">
                             Offer Banner Text (Optional)
                           </label>
                           <input
@@ -1114,7 +1098,7 @@ export default function CardsClient({
                             value={formDeliveryOfferText}
                             onChange={(e) => setFormDeliveryOfferText(e.target.value)}
                             placeholder="Flat 15% OFF on takeaway orders!"
-                            className="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
+                            className="w-full px-3 py-2 bg-surface border border-rose-200 rounded-control text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -1123,14 +1107,14 @@ export default function CardsClient({
 
                   {/* 2. GOOGLE REVIEW SMART GATE FIELDS */}
                   {formGateTemplate === "GOOGLE_REVIEW" && (
-                    <div className="p-4 bg-amber-50/60 border border-amber-200 rounded-2xl space-y-3 animate-in fade-in">
-                      <div className="flex items-center gap-2 text-amber-950 font-bold text-xs">
+                    <div className="p-4 bg-amber-50/60 border border-amber-200 rounded-card space-y-3 animate-in fade-in">
+                      <div className="flex items-center gap-2 text-amber-950 font-semibold text-xs">
                         <Star className="w-4 h-4 text-amber-600 fill-amber-500" />
-                        <span>Google Review Smart Gate Settings</span>
+                        <span>Google Review settings</span>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-ink mb-1">
                           Google Business Review URL *
                         </label>
                         <input
@@ -1139,17 +1123,17 @@ export default function CardsClient({
                           value={formGoogleUrl}
                           onChange={(e) => setFormGoogleUrl(e.target.value)}
                           placeholder="https://g.page/r/your-id/review"
-                          className="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                          className="w-full px-3 py-2 bg-surface border border-amber-200 rounded-control text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"
                         />
                       </div>
 
-                      <div className="flex items-center justify-between p-3 bg-white border border-amber-200 rounded-xl">
+                      <div className="flex items-center justify-between p-3 bg-surface border border-amber-200 rounded-control">
                         <div>
-                          <span className="text-xs font-bold text-slate-800 block">
-                            Smart 5-Star Gate Protection
+                          <span className="text-xs font-semibold text-ink block">
+                            Show a rating screen first
                           </span>
-                          <span className="text-[11px] text-slate-500 block">
-                            4-5★ routes to Google Review with AI sentence suggestions; 1-3★ opens private manager feedback form
+                          <span className="text-xs text-ink-muted block">
+                            Customers pick a star rating, then see AI review suggestions and a private feedback option. Turn off to open Google reviews directly.
                           </span>
                         </div>
                         <input
@@ -1164,15 +1148,15 @@ export default function CardsClient({
 
                   {/* 3. SOCIAL MEDIA HUB FIELDS */}
                   {formGateTemplate === "SOCIAL_HUB" && (
-                    <div className="p-4 bg-indigo-50/60 border border-indigo-200 rounded-2xl space-y-3 animate-in fade-in">
-                      <div className="flex items-center gap-2 text-indigo-950 font-bold text-xs">
-                        <Layers className="w-4 h-4 text-indigo-600" />
+                    <div className="p-4 bg-teal-50/60 border border-teal-200 rounded-card space-y-3 animate-in fade-in">
+                      <div className="flex items-center gap-2 text-teal-950 font-semibold text-xs">
+                        <Layers className="w-4 h-4 text-teal-600" />
                         <span>Social Media Channels</span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-ink mb-1">
                             Instagram URL
                           </label>
                           <input
@@ -1180,12 +1164,12 @@ export default function CardsClient({
                             value={formInstagramUrl}
                             onChange={(e) => setFormInstagramUrl(e.target.value)}
                             placeholder="https://instagram.com/yourhandle"
-                            className="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                            className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-ink mb-1">
                             Facebook URL
                           </label>
                           <input
@@ -1193,13 +1177,13 @@ export default function CardsClient({
                             value={formFacebookUrl}
                             onChange={(e) => setFormFacebookUrl(e.target.value)}
                             placeholder="https://facebook.com/yourpage"
-                            className="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                            className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-ink mb-1">
                           YouTube Channel (Optional)
                         </label>
                         <input
@@ -1207,7 +1191,7 @@ export default function CardsClient({
                           value={formYoutubeUrl}
                           onChange={(e) => setFormYoutubeUrl(e.target.value)}
                           placeholder="https://youtube.com/@channel"
-                          className="w-full px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                          className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1215,14 +1199,14 @@ export default function CardsClient({
 
                   {/* 4. CUSTOM REDIRECTION / DIGITAL MENU FIELDS */}
                   {formGateTemplate === "CUSTOM_REDIRECT" && (
-                    <div className="p-4 bg-purple-50/60 border border-purple-200 rounded-2xl space-y-3 animate-in fade-in">
-                      <div className="flex items-center gap-2 text-purple-950 font-bold text-xs">
-                        <Globe className="w-4 h-4 text-purple-600" />
+                    <div className="p-4 bg-teal-50/60 border border-teal-200 rounded-card space-y-3 animate-in fade-in">
+                      <div className="flex items-center gap-2 text-teal-950 font-semibold text-xs">
+                        <Globe className="w-4 h-4 text-teal-600" />
                         <span>Digital Menu / Custom Destination</span>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-ink mb-1">
                           Target URL (Online Menu, Website, PDF) *
                         </label>
                         <input
@@ -1231,37 +1215,37 @@ export default function CardsClient({
                           value={formCustomUrl}
                           onChange={(e) => setFormCustomUrl(e.target.value)}
                           placeholder="https://yourbrand.com/menu"
-                          className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none"
+                          className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs focus:ring-2 focus:ring-teal-500 focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          Button Title (Shown on Gate Screen)
+                        <label className="block text-xs font-semibold text-ink mb-1">
+                          Button Title (shown on the tap page)
                         </label>
                         <input
                           type="text"
                           value={formCustomTitle}
                           onChange={(e) => setFormCustomTitle(e.target.value)}
                           placeholder="View Online Menu"
-                          className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs"
+                          className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs"
                         />
                       </div>
 
-                      <div className="flex items-center justify-between p-3 bg-white border border-purple-200 rounded-xl">
+                      <div className="flex items-center justify-between p-3 bg-surface border border-teal-200 rounded-control">
                         <div>
-                          <span className="text-xs font-bold text-slate-800 block">
+                          <span className="text-xs font-semibold text-ink block">
                             Direct Instant Redirect
                           </span>
-                          <span className="text-[11px] text-slate-500 block">
-                            Bypass intermediate gate screen and hop straight to target URL
+                          <span className="text-xs text-ink-muted block">
+                            Skip the button page and open the link directly
                           </span>
                         </div>
                         <input
                           type="checkbox"
                           checked={formDirectRedirect}
                           onChange={(e) => setFormDirectRedirect(e.target.checked)}
-                          className="w-4 h-4 text-purple-600 rounded cursor-pointer"
+                          className="w-4 h-4 text-teal-600 rounded cursor-pointer"
                         />
                       </div>
                     </div>
@@ -1269,8 +1253,8 @@ export default function CardsClient({
 
                   {/* 5. BUSINESS PROFILE MINI-WEBSITE INFO */}
                   {formGateTemplate === "BUSINESS_PROFILE" && (
-                    <div className="p-4 bg-teal-50/60 border border-teal-200 rounded-2xl space-y-3 animate-in fade-in">
-                      <div className="flex items-center gap-2 text-teal-950 font-bold text-xs">
+                    <div className="p-4 bg-teal-50/60 border border-teal-200 rounded-card space-y-3 animate-in fade-in">
+                      <div className="flex items-center gap-2 text-teal-950 font-semibold text-xs">
                         <Sparkles className="w-4 h-4 text-teal-600" />
                         <span>Business Profile Mini-Website Active</span>
                       </div>
@@ -1278,13 +1262,13 @@ export default function CardsClient({
                         This card presents a complete mobile microsite featuring 1-tap UPI payments & QR, your full categorized product/service catalog, instant WhatsApp appointments/enquiries, and multi-language support (English, Tamil, Hindi).
                       </p>
                       <div className="pt-1 flex items-center justify-between">
-                        <span className="text-[11px] text-teal-700 font-medium">
+                        <span className="text-xs text-teal-700 font-medium">
                           Customize products, UPI ID, themes & photos:
                         </span>
                         <Link
                           href="/dashboard/branding"
                           target="_blank"
-                          className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:text-teal-900 underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900 underline"
                         >
                           <span>Open Studio</span>
                           <ExternalLink className="w-3 h-3" />
@@ -1295,7 +1279,7 @@ export default function CardsClient({
 
                   {/* Optional Greeting Title */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Custom Greeting Title on Screen (Optional)
                     </label>
                     <input
@@ -1303,25 +1287,25 @@ export default function CardsClient({
                       value={formGreetingTitle}
                       onChange={(e) => setFormGreetingTitle(e.target.value)}
                       placeholder="e.g. Order Online & Takeaway, How was your meal?"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white text-slate-900"
+                      className="w-full px-3 py-2 bg-surface-muted border border-line rounded-control text-xs focus:bg-surface text-ink"
                     />
                   </div>
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="flex gap-2 pt-2 border-t border-slate-100">
+              <div className="flex gap-2 pt-2 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setEditingCard(null)}
-                  className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer"
+                  className="flex-1 px-4 py-2.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="flex-1 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold shadow-card cursor-pointer disabled:opacity-50"
                 >
                   {isUpdating ? "Saving..." : "Save Card & Template"}
                 </button>
@@ -1334,30 +1318,30 @@ export default function CardsClient({
       {/* MODAL 2: 1-Click Reset ALL Cards to Default Business Gate */}
       {showResetAllModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full border border-slate-200 shadow-2xl relative">
+          <div className="bg-surface rounded-card p-6 max-w-md w-full border border-line shadow-2xl relative">
             <button
               onClick={() => setShowResetAllModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1"
+              className="absolute top-4 right-4 text-ink-subtle hover:text-ink-muted p-1"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-100 text-teal-600 flex items-center justify-center mb-4">
+            <div className="w-12 h-12 rounded-card bg-teal-50 border border-teal-100 text-teal-600 flex items-center justify-center mb-4">
               <RotateCcw className="w-6 h-6" />
             </div>
 
-            <h3 className="text-lg font-bold text-slate-900 mb-1">
-              Reset All Cards to Default Brand Gate?
+            <h3 className="text-lg font-semibold text-ink mb-1">
+              Reset all cards to your default tap page?
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed mb-4">
-              This will immediately set all <strong className="text-slate-900">{cards.length} cards</strong> back to your business&apos;s Default Brand Gate. Any individual overrides (such as delivery or custom URLs) will be cleared.
+            <p className="text-xs text-ink-muted leading-relaxed mb-4">
+              This will immediately set all <strong className="text-ink">{cards.length} cards</strong> back to your default tap page. Any individual overrides (such as delivery or custom URLs) will be cleared.
             </p>
 
-            <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl mb-5 space-y-1 text-xs">
-              <div className="text-slate-700 font-semibold">
+            <div className="p-3.5 bg-surface-muted border border-line rounded-card mb-5 space-y-1 text-xs">
+              <div className="text-ink font-semibold">
                 ✓ No Hardware Changes:
               </div>
-              <div className="text-slate-500">
+              <div className="text-ink-muted">
                 All physical NFC stands & printed QR codes will instantly route to your default business template.
               </div>
             </div>
@@ -1366,7 +1350,7 @@ export default function CardsClient({
               <button
                 type="button"
                 onClick={() => setShowResetAllModal(false)}
-                className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold"
+                className="flex-1 px-4 py-2.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -1374,7 +1358,7 @@ export default function CardsClient({
                 type="button"
                 disabled={isUpdating}
                 onClick={handleResetAllToDefault}
-                className="flex-1 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm"
+                className="flex-1 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold shadow-card"
               >
                 Yes, Reset All Cards
               </button>
@@ -1386,21 +1370,21 @@ export default function CardsClient({
       {/* MODAL 3: Bulk Update (Selected or All Cards) */}
       {showBulkModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl p-6 max-w-lg w-full border border-slate-200 shadow-2xl relative">
+          <div className="bg-surface rounded-card p-6 max-w-lg w-full border border-line shadow-2xl relative">
             <button
               onClick={() => setShowBulkModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1"
+              className="absolute top-4 right-4 text-ink-subtle hover:text-ink-muted p-1"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-base font-bold text-slate-900 mb-1">
+            <h3 className="text-base font-semibold text-ink mb-1">
               {bulkMode === "ALL"
                 ? `Assign Template to All (${cards.length}) Cards`
                 : `Assign Template to (${selectedCardIds.length}) Selected Cards`}
             </h3>
-            <p className="text-xs text-slate-500 mb-4">
-              Select which dynamic gate template all targeted cards should display:
+            <p className="text-xs text-ink-muted mb-4">
+              Choose what the selected cards should open:
             </p>
 
             <form onSubmit={handleBulkSubmit} className="space-y-4">
@@ -1409,10 +1393,10 @@ export default function CardsClient({
                 <button
                   type="button"
                   onClick={() => setBulkTemplate("BUSINESS_PROFILE")}
-                  className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all ${
+                  className={`p-2.5 rounded-control border text-left text-xs font-semibold transition-all ${
                     bulkTemplate === "BUSINESS_PROFILE"
                       ? "border-teal-500 bg-teal-50 text-teal-900 ring-2 ring-teal-200"
-                      : "border-slate-200 text-slate-700"
+                      : "border-line text-ink"
                   }`}
                 >
                   <span className="block text-sm">🏢</span>
@@ -1422,10 +1406,10 @@ export default function CardsClient({
                 <button
                   type="button"
                   onClick={() => setBulkTemplate("GOOGLE_REVIEW")}
-                  className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all ${
+                  className={`p-2.5 rounded-control border text-left text-xs font-semibold transition-all ${
                     bulkTemplate === "GOOGLE_REVIEW"
                       ? "border-amber-500 bg-amber-50 text-amber-900 ring-2 ring-amber-200"
-                      : "border-slate-200 text-slate-700"
+                      : "border-line text-ink"
                   }`}
                 >
                   <span className="block text-sm">⭐</span>
@@ -1435,10 +1419,10 @@ export default function CardsClient({
                 <button
                   type="button"
                   onClick={() => setBulkTemplate("DELIVERY_DINING")}
-                  className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all ${
+                  className={`p-2.5 rounded-control border text-left text-xs font-semibold transition-all ${
                     bulkTemplate === "DELIVERY_DINING"
                       ? "border-rose-500 bg-rose-50 text-rose-900 ring-2 ring-rose-200"
-                      : "border-slate-200 text-slate-700"
+                      : "border-line text-ink"
                   }`}
                 >
                   <span className="block text-sm">🛵</span>
@@ -1448,10 +1432,10 @@ export default function CardsClient({
                 <button
                   type="button"
                   onClick={() => setBulkTemplate("CUSTOM_REDIRECT")}
-                  className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all ${
+                  className={`p-2.5 rounded-control border text-left text-xs font-semibold transition-all ${
                     bulkTemplate === "CUSTOM_REDIRECT"
-                      ? "border-purple-500 bg-purple-50 text-purple-900 ring-2 ring-purple-200"
-                      : "border-slate-200 text-slate-700"
+                      ? "border-teal-500 bg-teal-50 text-teal-900 ring-2 ring-teal-200"
+                      : "border-line text-ink"
                   }`}
                 >
                   <span className="block text-sm">📖</span>
@@ -1461,10 +1445,10 @@ export default function CardsClient({
                 <button
                   type="button"
                   onClick={() => setBulkTemplate("DEFAULT")}
-                  className={`p-2.5 rounded-xl border text-left text-xs font-bold transition-all col-span-2 sm:col-span-1 ${
+                  className={`p-2.5 rounded-control border text-left text-xs font-semibold transition-all col-span-2 sm:col-span-1 ${
                     bulkTemplate === "DEFAULT"
-                      ? "border-slate-800 bg-slate-900 text-white ring-2 ring-slate-400"
-                      : "border-slate-200 text-slate-700"
+                      ? "border-primary bg-primary-soft text-ink ring-2 ring-primary/20"
+                      : "border-line text-ink"
                   }`}
                 >
                   <span className="block text-sm">✨</span>
@@ -1473,8 +1457,8 @@ export default function CardsClient({
               </div>
 
               {bulkTemplate === "BUSINESS_PROFILE" && (
-                <div className="space-y-2 p-3.5 bg-teal-50/60 border border-teal-200 rounded-2xl">
-                  <div className="flex items-center gap-2 text-teal-900 font-bold text-xs">
+                <div className="space-y-2 p-3.5 bg-teal-50/60 border border-teal-200 rounded-card">
+                  <div className="flex items-center gap-2 text-teal-900 font-semibold text-xs">
                     <Sparkles className="w-4 h-4 text-teal-600" />
                     <span>Business Profile Mini-Website</span>
                   </div>
@@ -1486,9 +1470,9 @@ export default function CardsClient({
 
               {/* Template specific fields */}
               {bulkTemplate === "DELIVERY_DINING" && (
-                <div className="space-y-3 p-3.5 bg-rose-50/60 border border-rose-200 rounded-2xl">
+                <div className="space-y-3 p-3.5 bg-rose-50/60 border border-rose-200 rounded-card">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Swiggy URL
                     </label>
                     <input
@@ -1496,11 +1480,11 @@ export default function CardsClient({
                       value={bulkSwiggyUrl}
                       onChange={(e) => setBulkSwiggyUrl(e.target.value)}
                       placeholder="https://www.swiggy.com/..."
-                      className="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-rose-200 rounded-control text-xs"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Zomato URL
                     </label>
                     <input
@@ -1508,16 +1492,16 @@ export default function CardsClient({
                       value={bulkZomatoUrl}
                       onChange={(e) => setBulkZomatoUrl(e.target.value)}
                       placeholder="https://www.zomato.com/..."
-                      className="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-rose-200 rounded-control text-xs"
                     />
                   </div>
                 </div>
               )}
 
               {bulkTemplate === "GOOGLE_REVIEW" && (
-                <div className="space-y-3 p-3.5 bg-amber-50/60 border border-amber-200 rounded-2xl">
+                <div className="space-y-3 p-3.5 bg-amber-50/60 border border-amber-200 rounded-card">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Google Review URL
                     </label>
                     <input
@@ -1525,16 +1509,16 @@ export default function CardsClient({
                       value={bulkGoogleUrl}
                       onChange={(e) => setBulkGoogleUrl(e.target.value)}
                       placeholder="https://g.page/r/..."
-                      className="w-full px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-amber-200 rounded-control text-xs"
                     />
                   </div>
                 </div>
               )}
 
               {bulkTemplate === "CUSTOM_REDIRECT" && (
-                <div className="space-y-3 p-3.5 bg-purple-50/60 border border-purple-200 rounded-2xl">
+                <div className="space-y-3 p-3.5 bg-teal-50/60 border border-teal-200 rounded-card">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Target Destination URL *
                     </label>
                     <input
@@ -1543,12 +1527,12 @@ export default function CardsClient({
                       value={bulkCustomUrl}
                       onChange={(e) => setBulkCustomUrl(e.target.value)}
                       placeholder="https://yourbrand.com/menu"
-                      className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-ink mb-1">
                       Button Title
                     </label>
                     <input
@@ -1556,19 +1540,19 @@ export default function CardsClient({
                       value={bulkCustomTitle}
                       onChange={(e) => setBulkCustomTitle(e.target.value)}
                       placeholder="View Online Menu"
-                      className="w-full px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs"
+                      className="w-full px-3 py-2 bg-surface border border-teal-200 rounded-control text-xs"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 bg-white border border-purple-200 rounded-xl">
-                    <span className="text-xs font-semibold text-slate-800">
+                  <div className="flex items-center justify-between p-2.5 bg-surface border border-teal-200 rounded-control">
+                    <span className="text-xs font-semibold text-ink">
                       Direct Instant Redirect
                     </span>
                     <input
                       type="checkbox"
                       checked={bulkDirect}
                       onChange={(e) => setBulkDirect(e.target.checked)}
-                      className="w-4 h-4 text-purple-600 rounded cursor-pointer"
+                      className="w-4 h-4 text-teal-600 rounded cursor-pointer"
                     />
                   </div>
                 </div>
@@ -1578,14 +1562,14 @@ export default function CardsClient({
                 <button
                   type="button"
                   onClick={() => setShowBulkModal(false)}
-                  className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer"
+                  className="flex-1 px-4 py-2.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="flex-1 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold shadow-card cursor-pointer disabled:opacity-50"
                 >
                   {isUpdating ? "Applying..." : "Apply to Cards"}
                 </button>
@@ -1598,17 +1582,17 @@ export default function CardsClient({
       {/* QR Code Generator Modal */}
       {selectedQrCard && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 animate-in fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl p-4 sm:p-6 max-w-4xl w-full border border-slate-200 shadow-2xl relative my-8 max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 sticky top-0 bg-white z-10">
+          <div className="bg-surface rounded-card p-4 sm:p-6 max-w-4xl w-full border border-line shadow-2xl relative my-8 max-h-[92vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-line mb-3 sticky top-0 bg-surface z-10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-control bg-teal-50 text-teal-600 flex items-center justify-center">
                   <QrCode className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-semibold text-ink">
                     Smart QR Code Studio — {selectedQrCard.shortCode}
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     {selectedQrCard.label || selectedQrCard.shortCode} • {tenantName}
                   </p>
                 </div>
@@ -1617,7 +1601,7 @@ export default function CardsClient({
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard/qr-studio"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Full Screen Studio</span>
@@ -1625,7 +1609,7 @@ export default function CardsClient({
 
                 <button
                   onClick={() => setSelectedQrCard(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition-colors"
+                  className="p-1.5 text-ink-subtle hover:text-ink-muted rounded-control hover:bg-surface-muted transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>

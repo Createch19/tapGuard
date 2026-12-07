@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { PageHeader, Segmented } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import {
   Star,
@@ -173,105 +174,40 @@ export default function FeedbackClient({
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-              Smart Gate Protection
-            </span>
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-            Private Customer Feedback
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Low ratings captured privately before reaching Google. Contact customers to make things right.
-          </p>
-        </div>
-
-        {/* Primary Status Tabs */}
-        <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs font-semibold self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setStatusFilter("unresolved")}
-            className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-              statusFilter === "unresolved"
-                ? "bg-white text-slate-900 shadow-2xs font-bold"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <span>Needs Attention</span>
-            <span
-              className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-                statusFilter === "unresolved"
-                  ? "bg-amber-100 text-amber-800"
-                  : "bg-slate-200 text-slate-600"
-              }`}
-            >
-              {unresolvedCount}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter("resolved")}
-            className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-              statusFilter === "resolved"
-                ? "bg-white text-slate-900 shadow-2xs font-bold"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <span>Resolved</span>
-            <span
-              className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-                statusFilter === "resolved"
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-slate-200 text-slate-600"
-              }`}
-            >
-              {resolvedCount}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter("all")}
-            className={`px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-              statusFilter === "all"
-                ? "bg-white text-slate-900 shadow-2xs font-bold"
-                : "text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <span>All</span>
-            <span
-              className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
-                statusFilter === "all"
-                  ? "bg-slate-200 text-slate-800"
-                  : "bg-slate-200 text-slate-600"
-              }`}
-            >
-              {feedbacks.length}
-            </span>
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Private Feedback"
+        description="Messages customers sent you directly from your tap page. Reach out to make things right."
+        actions={
+          <Segmented
+            value={statusFilter}
+            onChange={setStatusFilter}
+            items={[
+              { id: "unresolved", label: "Needs attention", count: unresolvedCount },
+              { id: "resolved", label: "Resolved", count: resolvedCount },
+              { id: "all", label: "All", count: feedbacks.length },
+            ]}
+          />
+        }
+      />
 
       {/* Advanced Filter Toolbar */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3.5">
+      <div className="bg-surface p-4 sm:p-5 rounded-card border border-line shadow-card space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by customer name, phone, comment or card..."
-              className="w-full pl-10 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-slate-900 placeholder:text-slate-400"
+              className="w-full pl-10 pr-9 py-2 text-xs bg-surface-muted border border-line rounded-control focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-ink placeholder:text-ink-subtle"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink-muted cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -282,12 +218,12 @@ export default function FeedbackClient({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {/* Card selector (if more than 1 card exists) */}
             {uniqueCards.length > 1 && (
-              <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
-                <CreditCard className="w-3.5 h-3.5 text-slate-500" />
+              <div className="flex items-center gap-1.5 bg-surface-muted px-2.5 py-1.5 rounded-control border border-line">
+                <CreditCard className="w-3.5 h-3.5 text-ink-muted" />
                 <select
                   value={cardFilter}
                   onChange={(e) => setCardFilter(e.target.value)}
-                  className="bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                  className="bg-transparent font-semibold text-ink focus:outline-none cursor-pointer"
                 >
                   <option value="all">All Touchpoints</option>
                   {uniqueCards.map((card) => (
@@ -300,12 +236,12 @@ export default function FeedbackClient({
             )}
 
             {/* Sort selector */}
-            <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-500" />
+            <div className="flex items-center gap-1.5 bg-surface-muted px-2.5 py-1.5 rounded-control border border-line">
+              <ArrowUpDown className="w-3.5 h-3.5 text-ink-muted" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent font-semibold text-slate-700 focus:outline-none cursor-pointer"
+                className="bg-transparent font-semibold text-ink focus:outline-none cursor-pointer"
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -319,7 +255,7 @@ export default function FeedbackClient({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 font-semibold rounded-xl transition-colors cursor-pointer border border-rose-200"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-rose-600 bg-rose-50 hover:bg-rose-100 font-semibold rounded-control transition-colors cursor-pointer border border-rose-200"
               >
                 <X className="w-3 h-3" />
                 <span>Reset Filters</span>
@@ -329,8 +265,8 @@ export default function FeedbackClient({
         </div>
 
         {/* Filter Pills row: Star Ratings & Contact toggles */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1 flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line">
+          <span className="text-xs font-semibold text-ink-subtle mr-1 flex items-center gap-1">
             <SlidersHorizontal className="w-3 h-3" />
             <span>Filter Rating:</span>
           </span>
@@ -344,10 +280,10 @@ export default function FeedbackClient({
                 key={String(starVal)}
                 type="button"
                 onClick={() => setRatingFilter(starVal)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-control text-xs font-semibold transition-all cursor-pointer ${
                   isSelected
-                    ? "bg-teal-600 text-white shadow-2xs font-bold"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+                    ? "bg-teal-600 text-white shadow-card font-semibold"
+                    : "bg-surface-muted hover:bg-slate-200 text-ink-muted"
                 }`}
               >
                 {label}
@@ -361,10 +297,10 @@ export default function FeedbackClient({
           <button
             type="button"
             onClick={() => setHasPhoneOnly(!hasPhoneOnly)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-control text-xs font-semibold transition-all cursor-pointer ${
               hasPhoneOnly
-                ? "bg-emerald-600 text-white shadow-2xs font-bold"
-                : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+                ? "bg-emerald-600 text-white shadow-card font-semibold"
+                : "bg-surface-muted hover:bg-slate-200 text-ink-muted"
             }`}
           >
             <Phone className="w-3 h-3" />
@@ -372,8 +308,8 @@ export default function FeedbackClient({
           </button>
 
           {/* Results count indicator */}
-          <span className="ml-auto text-xs text-slate-400 font-medium">
-            Showing <strong className="text-slate-700">{filteredFeedbacks.length}</strong> of{" "}
+          <span className="ml-auto text-xs text-ink-subtle font-medium">
+            Showing <strong className="text-ink">{filteredFeedbacks.length}</strong> of{" "}
             {feedbacks.length}
           </span>
         </div>
@@ -382,30 +318,30 @@ export default function FeedbackClient({
       {/* Feed List */}
       <div className="space-y-4">
         {filteredFeedbacks.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-slate-200/90 p-12 text-center shadow-2xs">
+          <div className="bg-surface rounded-card border border-line p-12 text-center shadow-card">
             {feedbacks.length === 0 ? (
               <>
                 <CheckCircle className="w-12 h-12 text-teal-600 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-slate-900 mb-1">
-                  All Caught Up!
+                <h3 className="text-base font-semibold text-ink mb-1">
+                  All caught up
                 </h3>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  No private negative feedback recorded yet. Your Smart Gate is actively guarding your online reputation.
+                <p className="text-xs text-ink-muted max-w-sm mx-auto">
+                  No private feedback yet. Messages customers send from your tap page will show up here.
                 </p>
               </>
             ) : (
               <>
                 <Filter className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-slate-900 mb-1">
+                <h3 className="text-base font-semibold text-ink mb-1">
                   No Feedback Matches Your Filters
                 </h3>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
+                <p className="text-xs text-ink-muted max-w-sm mx-auto mb-4">
                   Try adjusting or clearing your search, star rating, or status filters.
                 </p>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Clear All Filters</span>
@@ -417,9 +353,9 @@ export default function FeedbackClient({
           filteredFeedbacks.map((fb) => (
             <div
               key={fb.id}
-              className={`bg-white rounded-3xl p-5 sm:p-6 border transition-all shadow-2xs ${
+              className={`bg-surface rounded-card p-5 sm:p-6 border transition-all shadow-card ${
                 fb.isResolved
-                  ? "border-slate-200/70 bg-slate-50/40 opacity-80"
+                  ? "border-line bg-surface-muted/40 opacity-80"
                   : "border-amber-200/90 hover:border-amber-300"
               }`}
             >
@@ -427,7 +363,7 @@ export default function FeedbackClient({
                 {/* Left: Star rating and Author */}
                 <div className="flex items-start gap-3">
                   <div
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 border ${
+                    className={`w-11 h-11 rounded-card flex items-center justify-center font-semibold text-sm shrink-0 border ${
                       fb.rating <= 2
                         ? "bg-rose-50 text-rose-700 border-rose-200"
                         : "bg-amber-50 text-amber-700 border-amber-200"
@@ -441,29 +377,29 @@ export default function FeedbackClient({
 
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">
+                      <h3 className="text-sm font-semibold text-ink">
                         {fb.customerName || "Anonymous Customer"}
                       </h3>
                       {fb.isResolved ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                           <Check className="w-3 h-3" />
                           Resolved
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
                           <Clock className="w-3 h-3" />
                           Pending Action
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs text-slate-400 mt-1">
+                    <div className="flex items-center gap-3 text-xs text-ink-subtle mt-1">
                       <span>
                         {formatDate(fb.createdAt)} at{" "}
                         {formatTime(fb.createdAt)}
                       </span>
                       <span>•</span>
-                      <span className="flex items-center gap-1 text-slate-500 font-medium">
+                      <span className="flex items-center gap-1 text-ink-muted font-medium">
                         <CreditCard className="w-3 h-3" />
                         {fb.cardLabel || `Card ${fb.cardCode}`}
                       </span>
@@ -477,7 +413,7 @@ export default function FeedbackClient({
                     <>
                       <a
                         href={`tel:${fb.phoneNumber}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold transition-colors"
                       >
                         <Phone className="w-3 h-3 text-teal-600" />
                         <span>Call</span>
@@ -486,7 +422,7 @@ export default function FeedbackClient({
                         href={`https://wa.me/${fb.phoneNumber.replace(/[^0-9]/g, "")}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl text-xs font-semibold transition-colors border border-emerald-200"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-control text-xs font-semibold transition-colors border border-emerald-200"
                       >
                         <MessageCircle className="w-3 h-3" />
                         <span>WhatsApp</span>
@@ -497,10 +433,10 @@ export default function FeedbackClient({
                   <button
                     disabled={updatingId === fb.id}
                     onClick={() => handleToggleResolve(fb)}
-                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-control text-xs font-semibold transition-all cursor-pointer ${
                       fb.isResolved
-                        ? "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                        : "bg-teal-600 hover:bg-teal-700 text-white shadow-2xs"
+                        ? "bg-surface-muted text-ink-muted hover:bg-slate-200"
+                        : "bg-teal-600 hover:bg-teal-700 text-white shadow-card"
                     }`}
                   >
                     {fb.isResolved ? (
@@ -519,14 +455,14 @@ export default function FeedbackClient({
               </div>
 
               {/* Feedback text quote */}
-              <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 text-slate-700 text-xs sm:text-sm leading-relaxed">
+              <div className="bg-surface-muted p-4 rounded-card border border-line text-ink text-sm leading-relaxed">
                 &ldquo;{fb.feedbackText || "No written comment left by customer."}&rdquo;
               </div>
 
               {fb.phoneNumber && (
-                <div className="mt-3 text-[11px] text-slate-400">
+                <div className="mt-3 text-xs text-ink-subtle">
                   Customer Contact:{" "}
-                  <strong className="text-slate-700 font-mono">
+                  <strong className="text-ink font-mono">
                     {fb.phoneNumber}
                   </strong>
                 </div>

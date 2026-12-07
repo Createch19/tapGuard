@@ -63,22 +63,22 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
   const b = report.business;
 
   return (
-    <article className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 sm:p-8 space-y-8 print:space-y-4 print:border-0 print:shadow-none print:p-0 print:rounded-none">
+    <article className="bg-surface rounded-card border border-line shadow-card p-5 sm:p-8 space-y-8 print:space-y-4 print:border-0 print:shadow-none print:p-0 print:rounded-none">
       {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-slate-100 pb-6 print:pb-4">
+      <header className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-line pb-6 print:pb-4">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/tapgenie-icon.png" alt="TapGenie" className="w-11 h-11 object-contain" />
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-teal-700">TapGenie</div>
-            <div className="text-lg font-black text-slate-900">Google Presence Audit</div>
+            <div className="text-xs font-semibold text-teal-700">TapGenie</div>
+            <div className="text-lg font-semibold text-ink">Google Presence Audit</div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="text-sm text-slate-500 font-medium">{formatDate(report.generatedAt)}</div>
+          <div className="text-sm text-ink-muted font-medium">{formatDate(report.generatedAt)}</div>
           <button
             onClick={onPrint}
-            className="print:hidden inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
+            className="print:hidden inline-flex items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
           >
             <Download className="w-4 h-4" /> Download PDF
           </button>
@@ -88,34 +88,34 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
       {/* Business + score */}
       <section className="grid gap-6 sm:grid-cols-[1fr_auto] items-center break-inside-avoid">
         <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{b.name}</h2>
-          {b.category && <div className="text-sm font-bold text-teal-700">{b.category}</div>}
-          <div className="flex items-start gap-1.5 text-sm text-slate-600">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-ink tracking-tight">{b.name}</h2>
+          {b.category && <div className="text-sm font-semibold text-teal-700">{b.category}</div>}
+          <div className="flex items-start gap-1.5 text-sm text-ink-muted">
             <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{b.address}</span>
           </div>
           <div className="flex flex-wrap gap-3 pt-2">
-            <div className="rounded-2xl bg-slate-50 px-4 py-3">
-              <div className="text-xs font-bold uppercase text-slate-500">Rating</div>
-              <div className="text-xl font-black text-slate-900 flex items-center gap-1">
+            <div className="rounded-card bg-surface-muted px-4 py-3">
+              <div className="text-xs font-semibold text-ink-muted">Rating</div>
+              <div className="text-xl font-semibold text-ink flex items-center gap-1">
                 {b.rating !== null ? b.rating.toFixed(1) : "–"} <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
               </div>
             </div>
-            <div className="rounded-2xl bg-slate-50 px-4 py-3">
-              <div className="text-xs font-bold uppercase text-slate-500">Reviews</div>
-              <div className="text-xl font-black text-slate-900">{b.reviewCount.toLocaleString("en-IN")}</div>
+            <div className="rounded-card bg-surface-muted px-4 py-3">
+              <div className="text-xs font-semibold text-ink-muted">Reviews</div>
+              <div className="text-xl font-semibold text-ink">{b.reviewCount.toLocaleString("en-IN")}</div>
             </div>
             {report.areaAverage.rating !== null && (
-              <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <div className="text-xs font-bold uppercase text-slate-500">Nearby average</div>
-                <div className="text-xl font-black text-slate-900">
+              <div className="rounded-card bg-surface-muted px-4 py-3">
+                <div className="text-xs font-semibold text-ink-muted">Nearby average</div>
+                <div className="text-xl font-semibold text-ink">
                   {report.areaAverage.rating.toFixed(1)}★ · {report.areaAverage.reviewCount?.toLocaleString("en-IN")} reviews
                 </div>
               </div>
             )}
           </div>
         </div>
-        <div className={`flex flex-col items-center rounded-3xl ${tone.bg} px-8 py-5`}>
+        <div className={`flex flex-col items-center rounded-card ${tone.bg} px-8 py-5`}>
           <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label={`Score ${report.score} out of 100`}>
             <circle cx="66" cy="66" r={r} stroke="#e2e8f0" strokeWidth="12" fill="none" />
             <circle
@@ -125,22 +125,22 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
             <text x="66" y="72" textAnchor="middle" fontSize="34" fontWeight="900" fill="#0f172a">{report.score}</text>
             <text x="66" y="92" textAnchor="middle" fontSize="12" fontWeight="700" fill="#64748b">/ 100</text>
           </svg>
-          <div className={`mt-1 text-sm font-black ${tone.text}`}>{tone.label}</div>
+          <div className={`mt-1 text-sm font-semibold ${tone.text}`}>{tone.label}</div>
         </div>
       </section>
 
       {/* Checks */}
       <section className="space-y-3">
-        <h3 className="text-lg font-black text-slate-900 break-after-avoid">Profile check</h3>
-        <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200">
+        <h3 className="text-lg font-semibold text-ink break-after-avoid">Profile check</h3>
+        <ul className="divide-y divide-line rounded-card border border-line">
           {report.checks.map((c) => (
             <li key={c.id} className="flex items-start gap-3 p-4 print:py-2 break-inside-avoid">
               <StatusIcon status={c.status} />
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-slate-900">{c.label}</div>
-                <div className="text-sm text-slate-600">{c.detail}</div>
+                <div className="font-semibold text-ink">{c.label}</div>
+                <div className="text-sm text-ink-muted">{c.detail}</div>
               </div>
-              <div className="text-sm font-bold text-slate-500 whitespace-nowrap">
+              <div className="text-sm font-semibold text-ink-muted whitespace-nowrap">
                 {c.points}/{c.max}
               </div>
             </li>
@@ -151,36 +151,36 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
       {/* Rankings */}
       {report.rankings.length > 0 && (
         <section className="space-y-3 break-inside-avoid">
-          <h3 className="text-lg font-black text-slate-900 break-after-avoid">Where you show up on Google</h3>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <h3 className="text-lg font-semibold text-ink break-after-avoid">Where you show up on Google</h3>
+          <div className="overflow-x-auto rounded-card border border-line">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-bold uppercase text-slate-500">
+              <thead className="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
                 <tr>
                   <th className="p-3">Search</th>
                   <th className="p-3">Position</th>
                   <th className="p-3">Shown above you</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {report.rankings.map((k) => (
                   <tr key={k.keyword} className="break-inside-avoid">
-                    <td className="p-3 print:py-2 font-semibold text-slate-900">&ldquo;{k.keyword}&rdquo;</td>
+                    <td className="p-3 print:py-2 font-semibold text-ink">&ldquo;{k.keyword}&rdquo;</td>
                     <td className="p-3 print:py-2">
                       {k.position === null ? (
-                        <span className="font-bold text-rose-600">Not in top 20</span>
+                        <span className="font-semibold text-rose-600">Not in top 20</span>
                       ) : (
-                        <span className={`font-black ${k.position <= 3 ? "text-emerald-700" : k.position <= 10 ? "text-amber-600" : "text-rose-600"}`}>
+                        <span className={`font-semibold ${k.position <= 3 ? "text-emerald-700" : k.position <= 10 ? "text-amber-600" : "text-rose-600"}`}>
                           #{k.position}
                         </span>
                       )}
                     </td>
-                    <td className="p-3 print:py-2 text-slate-600">{k.ahead.length ? k.ahead.join(", ") : k.position === 1 ? "No one" : "–"}</td>
+                    <td className="p-3 print:py-2 text-ink-muted">{k.ahead.length ? k.ahead.join(", ") : k.position === 1 ? "No one" : "–"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             Approximate positions for someone searching near the business. Real results vary with where the customer is.
           </p>
         </section>
@@ -189,10 +189,10 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
       {/* Competitors */}
       {report.competitors.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-lg font-black text-slate-900 break-after-avoid">You vs nearby competitors</h3>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <h3 className="text-lg font-semibold text-ink break-after-avoid">You vs nearby competitors</h3>
+          <div className="overflow-x-auto rounded-card border border-line">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-bold uppercase text-slate-500">
+              <thead className="bg-surface-muted text-left text-xs font-semibold text-ink-muted">
                 <tr>
                   <th className="p-3">Business</th>
                   <th className="p-3">Rating</th>
@@ -200,16 +200,16 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
                   <th className="p-3">Distance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 <tr className="bg-teal-50/70">
-                  <td className="p-3 print:py-2 font-black text-teal-800">{b.name} (you)</td>
-                  <td className="p-3 print:py-2 font-bold">{b.rating !== null ? `${b.rating.toFixed(1)}★` : "–"}</td>
-                  <td className="p-3 print:py-2 font-bold">{b.reviewCount.toLocaleString("en-IN")}</td>
+                  <td className="p-3 print:py-2 font-semibold text-teal-800">{b.name} (you)</td>
+                  <td className="p-3 print:py-2 font-semibold">{b.rating !== null ? `${b.rating.toFixed(1)}★` : "–"}</td>
+                  <td className="p-3 print:py-2 font-semibold">{b.reviewCount.toLocaleString("en-IN")}</td>
                   <td className="p-3 print:py-2">–</td>
                 </tr>
                 {report.competitors.map((c, i) => (
                   <tr key={`${c.name}-${i}`} className="break-inside-avoid">
-                    <td className="p-3 print:py-2 font-semibold text-slate-900">{c.name}</td>
+                    <td className="p-3 print:py-2 font-semibold text-ink">{c.name}</td>
                     <td className="p-3 print:py-2">{c.rating !== null ? `${c.rating.toFixed(1)}★` : "–"}</td>
                     <td className="p-3 print:py-2">{c.reviewCount.toLocaleString("en-IN")}</td>
                     <td className="p-3 print:py-2">{c.distanceKm !== null ? `${c.distanceKm} km` : "–"}</td>
@@ -224,26 +224,26 @@ function Report({ report, onPrint }: { report: SalesAuditReport; onPrint: () => 
       {/* Fixes */}
       {fixes.length > 0 && (
         <section className="space-y-3">
-          <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
             <Wrench className="w-5 h-5 text-teal-700" /> How TapGenie fixes this
           </h3>
           <ul className="grid gap-3 sm:grid-cols-2">
             {fixes.map((c) => (
-              <li key={c.id} className="rounded-2xl border border-teal-100 bg-teal-50/60 p-4 print:p-3 break-inside-avoid">
-                <div className="text-sm font-black text-teal-900">{c.label}</div>
-                <div className="text-sm text-slate-700 mt-1">{c.fix}</div>
+              <li key={c.id} className="rounded-card border border-teal-100 bg-teal-50/60 p-4 print:p-3 break-inside-avoid">
+                <div className="text-sm font-semibold text-teal-900">{c.label}</div>
+                <div className="text-sm text-ink mt-1">{c.fix}</div>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <footer className="border-t border-slate-100 pt-5 space-y-2 text-xs text-slate-500 break-inside-avoid">
+      <footer className="border-t border-line pt-5 space-y-2 text-xs text-ink-muted break-inside-avoid">
         <p>
           Based on public Google data on {formatDate(report.generatedAt)}. Owner replies, Google posts and search insights
           aren&rsquo;t public. Connect your Google profile with TapGenie to see the full audit.
         </p>
-        <p className="text-sm font-black text-slate-800">TapGenie · More reviews. Higher ranking. More customers.</p>
+        <p className="text-sm font-semibold text-ink">TapGenie · More reviews. Higher ranking. More customers.</p>
       </footer>
     </article>
   );
@@ -365,25 +365,25 @@ export default function SalesAuditClient() {
 
   return (
     <div className="space-y-6 print:space-y-0">
-      <div className="print:hidden bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-1">
-        <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+      <div className="print:hidden space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink flex items-center gap-2">
           <FileSearch className="w-6 h-6 text-teal-700" /> Sales Audit
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-muted">
           Audit any business&rsquo;s Google presence before a demo, then download it as a PDF. Uses public Google data,
           so the business doesn&rsquo;t need to connect anything.
         </p>
         {usage && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             Google paid-tier calls this month: {usage.paid} of {usage.paidLimit} (each new audit uses 2).
           </p>
         )}
       </div>
 
       <div className="print:hidden grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-5">
+        <div className="bg-surface p-6 rounded-card border border-line shadow-card space-y-5">
           <form onSubmit={search} className="space-y-2">
-            <label htmlFor="audit-q" className="text-sm font-bold text-slate-800">
+            <label htmlFor="audit-q" className="text-sm font-semibold text-ink">
               1. Find the business
             </label>
             <div className="flex gap-2">
@@ -392,12 +392,12 @@ export default function SalesAuditClient() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Business name and city, e.g. Sri Krishna Sweets Chennai"
-                className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="flex-1 rounded-control border border-line px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <button
                 type="submit"
                 disabled={searching || query.trim().length < 3}
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-700 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-control bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
               >
                 {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Search
               </button>
@@ -405,7 +405,7 @@ export default function SalesAuditClient() {
           </form>
 
           {results && results.length === 0 && (
-            <p className="text-sm text-slate-600">No businesses found. Check the spelling, or add the area or city.</p>
+            <p className="text-sm text-ink-muted">No businesses found. Check the spelling, or add the area or city.</p>
           )}
           {results && results.length > 0 && !selected && (
             <ul className="space-y-2">
@@ -413,10 +413,10 @@ export default function SalesAuditClient() {
                 <li key={r.placeId}>
                   <button
                     onClick={() => pick(r)}
-                    className="w-full text-left rounded-2xl border border-slate-200 p-4 hover:border-teal-400 hover:bg-teal-50/50"
+                    className="w-full text-left rounded-card border border-line p-4 hover:border-teal-400 hover:bg-teal-50/50"
                   >
-                    <div className="font-bold text-slate-900">{r.name}</div>
-                    <div className="text-xs text-slate-500">{[r.category, r.address].filter(Boolean).join(" · ")}</div>
+                    <div className="font-semibold text-ink">{r.name}</div>
+                    <div className="text-xs text-ink-muted">{[r.category, r.address].filter(Boolean).join(" · ")}</div>
                   </button>
                 </li>
               ))}
@@ -425,21 +425,21 @@ export default function SalesAuditClient() {
 
           {selected && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 flex items-start justify-between gap-3">
+              <div className="rounded-card border border-teal-200 bg-teal-50/60 p-4 flex items-start justify-between gap-3">
                 <div>
-                  <div className="font-black text-slate-900">{selected.name}</div>
-                  <div className="text-xs text-slate-600">{selected.address}</div>
+                  <div className="font-semibold text-ink">{selected.name}</div>
+                  <div className="text-xs text-ink-muted">{selected.address}</div>
                 </div>
-                <button onClick={() => setSelected(null)} className="text-xs font-bold text-teal-700 hover:underline">
+                <button onClick={() => setSelected(null)} className="text-xs font-semibold text-teal-700 hover:underline">
                   Change
                 </button>
               </div>
 
               <div className="space-y-2">
-                <div className="text-sm font-bold text-slate-800">2. Searches to check (up to {MAX_KEYWORDS})</div>
+                <div className="text-sm font-semibold text-ink">2. Searches to check (up to {MAX_KEYWORDS})</div>
                 <div className="flex flex-wrap gap-2">
                   {keywords.map((k) => (
-                    <span key={k} className="inline-flex items-center gap-1 rounded-full bg-slate-100 pl-3 pr-1.5 py-1 text-sm font-semibold text-slate-800">
+                    <span key={k} className="inline-flex items-center gap-1 rounded-full bg-surface-muted pl-3 pr-1.5 py-1 text-sm font-semibold text-ink">
                       {k}
                       <button
                         onClick={() => setKeywords(keywords.filter((x) => x !== k))}
@@ -464,9 +464,9 @@ export default function SalesAuditClient() {
                       }}
                       placeholder="e.g. sweet shop near me"
                       aria-label="Add a search phrase"
-                      className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      className="flex-1 rounded-control border border-line px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
-                    <button onClick={addKeyword} className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                    <button onClick={addKeyword} className="inline-flex items-center gap-1 rounded-control border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-surface-muted">
                       <Plus className="w-4 h-4" /> Add
                     </button>
                   </div>
@@ -476,7 +476,7 @@ export default function SalesAuditClient() {
               <button
                 onClick={run}
                 disabled={running || keywords.length === 0}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-black text-white hover:bg-slate-800 disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-control bg-primary px-4 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
               >
                 {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSearch className="w-4 h-4" />}
                 {running ? "Checking Google…" : "3. Run audit"}
@@ -484,26 +484,26 @@ export default function SalesAuditClient() {
             </div>
           )}
 
-          {error && <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-sm font-semibold text-rose-700">{error}</div>}
-          {notice && <div className="rounded-xl bg-sky-50 border border-sky-200 p-3 text-sm text-sky-800">{notice}</div>}
+          {error && <div className="rounded-control bg-rose-50 border border-rose-200 p-3 text-sm font-semibold text-rose-700">{error}</div>}
+          {notice && <div className="rounded-control bg-sky-50 border border-sky-200 p-3 text-sm text-sky-800">{notice}</div>}
         </div>
 
-        <aside className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3 h-fit">
-          <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
+        <aside className="bg-surface p-6 rounded-card border border-line shadow-card space-y-3 h-fit">
+          <h2 className="text-sm font-semibold text-ink flex items-center gap-2">
             <History className="w-4 h-4" /> Recent audits
           </h2>
           {recent.length === 0 ? (
-            <p className="text-sm text-slate-500">No audits yet.</p>
+            <p className="text-sm text-ink-muted">No audits yet.</p>
           ) : (
             <ul className="space-y-1">
               {recent.map((a) => (
                 <li key={a.id}>
-                  <button onClick={() => openAudit(a.id)} className="w-full text-left rounded-xl p-2.5 hover:bg-slate-50">
+                  <button onClick={() => openAudit(a.id)} className="w-full text-left rounded-control p-2.5 hover:bg-surface-muted">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-sm text-slate-900 truncate">{a.businessName}</span>
-                      <span className={`text-xs font-black ${scoreTone(a.score).text}`}>{a.score}</span>
+                      <span className="font-semibold text-sm text-ink truncate">{a.businessName}</span>
+                      <span className={`text-xs font-semibold ${scoreTone(a.score).text}`}>{a.score}</span>
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-ink-muted">
                       {formatDateTime(a.createdAt)}
                       {a.createdByName ? ` · ${a.createdByName}` : ""}
                     </div>

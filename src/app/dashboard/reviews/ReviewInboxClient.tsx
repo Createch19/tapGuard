@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import Link from "next/link";
 import {
   Star,
   Search,
@@ -10,14 +9,25 @@ import {
   Sparkles,
   Send,
   CheckCircle2,
-  AlertCircle,
   Copy,
   Check,
   MessageSquare,
-  Filter,
-  Calendar,
+  Percent,
   X,
 } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  EmptyState,
+  Input,
+  PageHeader,
+  Segmented,
+  Select,
+  StatCard,
+  Textarea,
+} from "@/components/ui";
 import { formatDate } from "@/lib/format-date";
 
 export interface ReviewItem {
@@ -60,6 +70,8 @@ export default function ReviewInboxClient({
   const [replyFilter, setReplyFilter] = useState<ReplyFilter>("all");
   const [ratingFilter, setRatingFilter] = useState<RatingFilter>("all");
   const [dateFilter, setDateFilter] = useState<DateFilter>("all");
+  // Captured once per visit so the date filter stays stable while the page is open.
+  const [now] = useState(() => Date.now());
 
   // AI Tone & Length for this session
   const [replyTone, setReplyTone] = useState(tenant.brandTone || "SOFT");
@@ -110,7 +122,6 @@ export default function ReviewInboxClient({
       // 4. Date Range Filter
       if (dateFilter !== "all") {
         const reviewDate = new Date(rev.reviewCreatedAt).getTime();
-        const now = Date.now();
         const daysAgo = (now - reviewDate) / (1000 * 60 * 60 * 24);
 
         if (dateFilter === "7d" && daysAgo > 7) return false;
@@ -120,7 +131,7 @@ export default function ReviewInboxClient({
 
       return true;
     });
-  }, [reviews, searchQuery, replyFilter, ratingFilter, dateFilter]);
+  }, [reviews, searchQuery, replyFilter, ratingFilter, dateFilter, now]);
 
   // Sync with Google API
   const handleSync = async () => {
@@ -134,7 +145,7 @@ export default function ReviewInboxClient({
       const json = await res.json();
       if (json.success && json.data) {
         setReviews(json.data.reviews || []);
-        showToast("Reviews synchronized live from Google Maps!");
+        showToast("Reviews synced from Google.");
       } else {
         showToast(json.error || "Sync completed.");
       }
@@ -162,7 +173,7 @@ export default function ReviewInboxClient({
       const json = await res.json();
       if (json.success && json.draft) {
         setDrafts((prev) => ({ ...prev, [reviewId]: json.draft }));
-        showToast("Gemini AI analyzed the review and crafted a reply!");
+        showToast("AI draft ready. Check it before publishing.");
       } else {
         showToast(json.error || "Failed to generate reply.");
       }
@@ -206,7 +217,7 @@ export default function ReviewInboxClient({
               : r
           )
         );
-        showToast("Official reply published live to Google Maps!");
+        showToast("Reply published to Google.");
       } else {
         showToast(json.error || "Failed to publish reply.");
       }
@@ -230,465 +241,312 @@ export default function ReviewInboxClient({
     setDateFilter("all");
   };
 
+  const responseRate = totalCount > 0 ? Math.round(((totalCount - unrepliedCount) / totalCount) * 100) : 100;
+  const showLocation = new Set(reviews.map((r) => r.locationTitle)).size > 1;
+
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-16">
-      {/* Toast Alert */}
+    <div className="space-y-6 pb-16">
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 bg-slate-900 text-white rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold animate-in fade-in slide-in-from-bottom-2">
-          <Sparkles className="w-4 h-4 text-amber-400" />
-          <span>{toastMessage}</span>
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-control bg-ink px-4 py-3 text-sm text-white shadow-pop"
+        >
+          <CheckCircle2 className="size-4 text-teal-300" />
+          {toastMessage}
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-              Google Maps
-            </span>
-            <span className="text-xs text-slate-400">•</span>
-            <span className="text-xs font-medium text-slate-500">
-              {tenant.name}
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Review Inbox
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            View real customer reviews, filter unreplied feedback, and publish AI-grounded replies directly to Google Maps.
-          </p>
-        </div>
+      <PageHeader
+        title="Reviews"
+        description="Read your Google reviews, filter the ones that need a reply, and publish AI-drafted replies to Google Maps."
+        actions={
+          <>
+            <Button variant="secondary" onClick={handleSync} disabled={isSyncing}>
+              <RefreshCw className={isSyncing ? "animate-spin" : ""} />
+              {isSyncing ? "Syncing…" : "Sync reviews"}
+            </Button>
+            {tenant.googleReviewUrl && (
+              <Button asChild variant="secondary">
+                <a href={tenant.googleReviewUrl} target="_blank" rel="noreferrer">
+                  View on Maps
+                  <ExternalLink />
+                </a>
+              </Button>
+            )}
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleSync}
-            disabled={isSyncing}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-teal-600 ${isSyncing ? "animate-spin" : ""}`} />
-            <span>{isSyncing ? "Syncing..." : "Sync Reviews"}</span>
-          </button>
-
-          {tenant.googleReviewUrl && (
-            <a
-              href={tenant.googleReviewUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-2xs transition-colors"
-            >
-              <span>View on Maps</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Total reviews" value={totalCount} hint="On Google Maps" icon={<Star />} />
+        <StatCard
+          label="Average rating"
+          value={
+            <>
+              {avgRating}
+              <span className="ml-1 text-sm font-normal text-ink-subtle">/ 5</span>
+            </>
+          }
+          hint={`${fiveStarCount} five-star reviews`}
+          icon={<Star />}
+        />
+        <StatCard
+          label="Waiting for reply"
+          value={<span className={unrepliedCount > 0 ? "text-warning" : "text-success"}>{unrepliedCount}</span>}
+          hint={unrepliedCount === 0 ? "All caught up" : "Needs your reply"}
+          hintTone={unrepliedCount === 0 ? "success" : "warning"}
+          icon={<MessageSquare />}
+        />
+        <StatCard
+          label="Response rate"
+          value={`${responseRate}%`}
+          hint={`${totalCount - unrepliedCount} of ${totalCount} replied`}
+          icon={<Percent />}
+        />
       </div>
 
-      {/* KPI Stats Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Total Reviews
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-              <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900 mb-0.5">
-            {totalCount}
-          </div>
-          <div className="text-[11px] text-slate-500">Public Google reviews</div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Average Rating
-            </span>
-            <div className="flex text-amber-400 text-sm">
-              {"★".repeat(Math.round(Number(avgRating)))}
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900 mb-0.5">
-            {avgRating} <span className="text-sm font-semibold text-slate-400">/ 5.0</span>
-          </div>
-          <div className="text-[11px] text-emerald-600 font-semibold">
-            {fiveStarCount} five-star ratings
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Pending Replies
-            </span>
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${unrepliedCount > 0 ? "bg-amber-100 text-amber-700" : "bg-emerald-50 text-emerald-600"}`}>
-              <MessageSquare className="w-4 h-4" />
-            </div>
-          </div>
-          <div className={`text-2xl sm:text-3xl font-black mb-0.5 ${unrepliedCount > 0 ? "text-amber-600" : "text-emerald-600"}`}>
-            {unrepliedCount}
-          </div>
-          <div className="text-[11px] text-slate-500">
-            {unrepliedCount === 0 ? "All caught up! 🎉" : "Requires owner response"}
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Response Rate
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-xs">
-              %
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900 mb-0.5">
-            {totalCount > 0 ? Math.round(((totalCount - unrepliedCount) / totalCount) * 100) : 100}%
-          </div>
-          <div className="text-[11px] text-slate-500">
-            {totalCount - unrepliedCount} replied of {totalCount}
-          </div>
-        </div>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Text Search */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-            <input
-              type="text"
+      {/* Search, filters and AI settings */}
+      <Card>
+        <CardBody className="space-y-4">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-subtle" />
+            <Input
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by reviewer name or comment keywords..."
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-700"
+              placeholder="Search by reviewer name or words in the review"
+              className="pl-9 pr-9"
+              aria-label="Search reviews"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-control p-1 text-ink-subtle hover:text-ink"
               >
-                <X className="w-4 h-4" />
+                <X className="size-4" />
               </button>
             )}
           </div>
 
-          {/* AI Reply Settings Controls */}
-          <div className="flex items-center gap-2">
-            <select
-              value={replyTone}
-              onChange={(e) => setReplyTone(e.target.value)}
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
-            >
-              <option value="SOFT">🌸 Tone: Soft & Humble</option>
-              <option value="WARM">☀️ Tone: Warm & Hospitable</option>
-              <option value="PROFESSIONAL">💼 Tone: Professional & Polite</option>
-              <option value="ENTHUSIASTIC">⚡ Tone: Enthusiastic & Energetic</option>
-              <option value="CASUAL">☕ Tone: Friendly & Casual</option>
-            </select>
-
-            <select
-              value={replyLength}
-              onChange={(e) => setReplyLength(e.target.value)}
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
-            >
-              <option value="1_SENTENCE">Length: 1 Sentence</option>
-              <option value="2_SENTENCES">Length: 2 Sentences</option>
-              <option value="3_4_SENTENCES">Length: 3 to 4 Sentences</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Filters Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Reply Status Buttons */}
-            <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 text-xs">
-              <button
-                type="button"
-                onClick={() => setReplyFilter("all")}
-                className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                  replyFilter === "all"
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                All ({totalCount})
-              </button>
-              <button
-                type="button"
-                onClick={() => setReplyFilter("unreplied")}
-                className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                  replyFilter === "unreplied"
-                    ? "bg-white text-amber-800 shadow-2xs"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                <span>Unreplied</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px]">
-                  {unrepliedCount}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setReplyFilter("replied")}
-                className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                  replyFilter === "replied"
-                    ? "bg-white text-emerald-800 shadow-2xs"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-              >
-                Replied ({totalCount - unrepliedCount})
-              </button>
-            </div>
-
-            {/* Star Rating Select */}
-            <select
-              value={ratingFilter}
+            <Segmented
+              value={replyFilter}
+              onChange={setReplyFilter}
+              items={[
+                { id: "all", label: "All", count: totalCount },
+                { id: "unreplied", label: "Unreplied", count: unrepliedCount },
+                { id: "replied", label: "Replied", count: totalCount - unrepliedCount },
+              ]}
+            />
+            <Select
+              value={String(ratingFilter)}
               onChange={(e) =>
-                setRatingFilter(
-                  e.target.value === "all" ? "all" : (Number(e.target.value) as any)
-                )
+                setRatingFilter(e.target.value === "all" ? "all" : (Number(e.target.value) as RatingFilter))
               }
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none cursor-pointer"
+              className="w-auto"
+              aria-label="Filter by rating"
             >
-              <option value="all">Rating: All Stars</option>
-              <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
-              <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
-              <option value="3">⭐⭐⭐ (3 Stars)</option>
-              <option value="2">⭐⭐ (2 Stars)</option>
-              <option value="1">⭐ (1 Star)</option>
-            </select>
-
-            {/* Date Range Select */}
-            <select
+              <option value="all">All ratings</option>
+              <option value="5">5 stars</option>
+              <option value="4">4 stars</option>
+              <option value="3">3 stars</option>
+              <option value="2">2 stars</option>
+              <option value="1">1 star</option>
+            </Select>
+            <Select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value as DateFilter)}
-              className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none cursor-pointer"
+              className="w-auto"
+              aria-label="Filter by date"
             >
-              <option value="all">Date: All Time</option>
-              <option value="7d">Last 7 Days</option>
-              <option value="30d">Last 30 Days</option>
-              <option value="90d">Last 90 Days</option>
-            </select>
-          </div>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-xs text-rose-600 hover:text-rose-800 font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-              <span>Reset Filters</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Reviews List */}
-      <div className="space-y-4">
-        {filteredReviews.length === 0 ? (
-          <div className="p-12 text-center bg-white rounded-3xl border border-slate-200 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-              <Star className="w-6 h-6" />
-            </div>
-            <h3 className="text-sm font-bold text-slate-900">No reviews found</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              {hasActiveFilters
-                ? "No reviews match your current filters. Try resetting the search or filter options above."
-                : "No customer reviews synced from Google yet. Click 'Sync Reviews' above to pull your live reviews."}
-            </p>
+              <option value="all">All time</option>
+              <option value="7d">Last 7 days</option>
+              <option value="30d">Last 30 days</option>
+              <option value="90d">Last 90 days</option>
+            </Select>
             {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
-              >
-                Clear All Filters
-              </button>
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <X />
+                Clear filters
+              </Button>
             )}
           </div>
-        ) : (
-          filteredReviews.map((rev) => {
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <span className="mr-1 flex items-center gap-1.5 text-sm text-ink-muted">
+              <Sparkles className="size-4 text-primary" />
+              AI reply style
+            </span>
+            <Select value={replyTone} onChange={(e) => setReplyTone(e.target.value)} className="w-auto" aria-label="Reply tone">
+              <option value="SOFT">Soft & humble</option>
+              <option value="WARM">Warm & welcoming</option>
+              <option value="PROFESSIONAL">Professional</option>
+              <option value="ENTHUSIASTIC">Enthusiastic</option>
+              <option value="CASUAL">Friendly & casual</option>
+            </Select>
+            <Select
+              value={replyLength}
+              onChange={(e) => setReplyLength(e.target.value)}
+              className="w-auto"
+              aria-label="Reply length"
+            >
+              <option value="1_SENTENCE">1 sentence</option>
+              <option value="2_SENTENCES">2 sentences</option>
+              <option value="3_4_SENTENCES">3–4 sentences</option>
+            </Select>
+          </div>
+        </CardBody>
+      </Card>
+
+      {/* Reviews */}
+      {filteredReviews.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={<Star />}
+            title="No reviews found"
+            description={
+              hasActiveFilters
+                ? "No reviews match these filters."
+                : "No reviews have been synced from Google yet. Use “Sync reviews” to pull them in."
+            }
+            action={
+              hasActiveFilters ? (
+                <Button variant="secondary" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              ) : undefined
+            }
+          />
+        </Card>
+      ) : (
+        <div className="space-y-4">
+          {filteredReviews.map((rev) => {
             const isGenerating = generatingId === rev.id;
             const isPublishing = publishingId === rev.id;
             const draftText = drafts[rev.id] ?? rev.geminiDraftReply ?? "";
 
             return (
-              <div
-                key={rev.id}
-                className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4 hover:border-slate-300 transition-colors"
-              >
-                {/* Header: Reviewer Info + Rating + Date */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    {rev.reviewerPhotoUrl ? (
-                      <img
-                        src={rev.reviewerPhotoUrl}
-                        alt={rev.reviewerName}
-                        className="w-10 h-10 rounded-2xl object-cover border border-slate-200 shrink-0"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm shrink-0 border border-amber-200">
-                        {rev.reviewerName.charAt(0).toUpperCase()}
+              <Card key={rev.id}>
+                <CardBody className="space-y-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-center gap-3">
+                      {rev.reviewerPhotoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={rev.reviewerPhotoUrl}
+                          alt=""
+                          className="size-10 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+                          {rev.reviewerName.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink">{rev.reviewerName}</p>
+                        <p className="text-xs text-ink-muted">
+                          {formatDate(rev.reviewCreatedAt)}
+                          {showLocation && <> · {rev.locationTitle}</>}
+                        </p>
                       </div>
-                    )}
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-slate-900">
-                          {rev.reviewerName}
-                        </h4>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                          {rev.locationTitle}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400">
-                        {formatDate(rev.reviewCreatedAt)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 self-start sm:self-auto">
-                    <div className="flex text-amber-400 text-sm">
-                      {"★".repeat(rev.rating)}
-                      <span className="text-slate-200">
-                        {"★".repeat(5 - rev.rating)}
-                      </span>
                     </div>
 
-                    {rev.replyComment ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Replied</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm tracking-wide" aria-label={`${rev.rating} out of 5 stars`}>
+                        <span className="text-amber-400">{"★".repeat(rev.rating)}</span>
+                        <span className="text-line-strong">{"★".repeat(5 - rev.rating)}</span>
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                        <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Pending Reply</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Comment Text */}
-                <div className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/60 p-4 rounded-2xl border border-slate-100">
-                  {rev.comment ? (
-                    <p className="whitespace-pre-line">{rev.comment}</p>
-                  ) : (
-                    <span className="italic text-slate-400">
-                      Customer left a {rev.rating}-star rating without written comments.
-                    </span>
-                  )}
-                </div>
-
-                {/* Published Reply (if already replied) */}
-                {rev.replyComment && (
-                  <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-1.5 ml-0 sm:ml-4">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-emerald-950 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Official Owner Response on Google Maps
-                      </span>
-                      {rev.replyUpdatedAt && (
-                        <span className="text-emerald-700/80">
-                          {formatDate(rev.replyUpdatedAt)}
-                        </span>
+                      {rev.replyComment ? (
+                        <Badge tone="success">
+                          <CheckCircle2 />
+                          Replied
+                        </Badge>
+                      ) : (
+                        <Badge tone="warning">Needs reply</Badge>
                       )}
                     </div>
-                    <p className="text-xs text-emerald-900 leading-relaxed whitespace-pre-line">
-                      {rev.replyComment}
-                    </p>
                   </div>
-                )}
 
-                {/* Unreplied Actions & Gemini Draft Box */}
-                {!rev.replyComment && (
-                  <div className="space-y-3 pt-2">
-                    {/* Draft Box if available */}
-                    {draftText ? (
-                      <div className="space-y-2 p-4 rounded-2xl bg-teal-50/50 border border-teal-200 animate-in fade-in">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-teal-900 flex items-center gap-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-                            Gemini AI Drafted Reply ({replyTone})
+                  {rev.comment ? (
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-ink">{rev.comment}</p>
+                  ) : (
+                    <p className="text-sm italic text-ink-subtle">Star rating only, no written review.</p>
+                  )}
+
+                  {rev.replyComment && (
+                    <div className="border-l-2 border-success/40 pl-4">
+                      <p className="mb-1 text-xs text-ink-muted">
+                        Your reply on Google{rev.replyUpdatedAt && <> · {formatDate(rev.replyUpdatedAt)}</>}
+                      </p>
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-ink">{rev.replyComment}</p>
+                    </div>
+                  )}
+
+                  {!rev.replyComment &&
+                    (draftText ? (
+                      <div className="space-y-3 rounded-control border border-primary/20 bg-primary-soft/50 p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                            <Sparkles className="size-4 text-primary" />
+                            AI draft
                           </span>
-
-                          <button
-                            type="button"
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => handleGenerateReply(rev.id)}
                             disabled={isGenerating}
-                            className="text-xs text-teal-700 hover:text-teal-900 font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
                           >
-                            <RefreshCw className={`w-3 h-3 ${isGenerating ? "animate-spin" : ""}`} />
-                            <span>Regenerate</span>
-                          </button>
+                            <RefreshCw className={isGenerating ? "animate-spin" : ""} />
+                            {isGenerating ? "Rewriting…" : "Rewrite"}
+                          </Button>
                         </div>
 
-                        <textarea
+                        <Textarea
                           rows={3}
                           value={draftText}
-                          onChange={(e) =>
-                            setDrafts((prev) => ({ ...prev, [rev.id]: e.target.value }))
-                          }
-                          className="w-full text-xs sm:text-sm text-slate-800 p-3 bg-white rounded-xl border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500 leading-relaxed font-normal"
+                          onChange={(e) => setDrafts((prev) => ({ ...prev, [rev.id]: e.target.value }))}
+                          aria-label={`Reply to ${rev.reviewerName}`}
                         />
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                          <button
-                            type="button"
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             onClick={() => {
                               navigator.clipboard.writeText(draftText);
                               setCopiedId(rev.id);
                               setTimeout(() => setCopiedId(null), 2500);
                             }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-white text-slate-600 hover:text-slate-900 rounded-lg text-xs font-semibold border border-slate-200 cursor-pointer"
                           >
-                            {copiedId === rev.id ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                            <span>{copiedId === rev.id ? "Copied" : "Copy"}</span>
-                          </button>
-
-                          <button
-                            type="button"
+                            {copiedId === rev.id ? <Check className="text-success" /> : <Copy />}
+                            {copiedId === rev.id ? "Copied" : "Copy"}
+                          </Button>
+                          <Button
+                            size="sm"
                             onClick={() => handlePublishReply(rev.id, draftText)}
                             disabled={isPublishing || !draftText.trim()}
-                            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
-                            <Send className="w-3.5 h-3.5" />
-                            <span>{isPublishing ? "Publishing to Google..." : "Publish to Google Maps"}</span>
-                          </button>
+                            <Send />
+                            {isPublishing ? "Publishing…" : "Publish to Google"}
+                          </Button>
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center justify-end">
-                        <button
-                          type="button"
-                          onClick={() => handleGenerateReply(rev.id)}
-                          disabled={isGenerating}
-                          className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-2xs inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-colors"
-                        >
-                          <Sparkles className={`w-3.5 h-3.5 text-amber-400 ${isGenerating ? "animate-spin" : ""}`} />
-                          <span>{isGenerating ? "Gemini is analyzing..." : "Draft Reply with Gemini AI"}</span>
-                        </button>
+                      <div className="flex justify-end">
+                        <Button variant="secondary" onClick={() => handleGenerateReply(rev.id)} disabled={isGenerating}>
+                          <Sparkles className={`text-primary ${isGenerating ? "animate-pulse" : ""}`} />
+                          {isGenerating ? "Drafting…" : "Draft reply with AI"}
+                        </Button>
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
+                    ))}
+                </CardBody>
+              </Card>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }
-

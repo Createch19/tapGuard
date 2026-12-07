@@ -350,9 +350,9 @@ export default function ProfileEditorView({
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-12 text-center space-y-3">
+      <div className="bg-surface rounded-card border border-line shadow-card p-12 text-center space-y-3">
         <RefreshCw className="w-8 h-8 text-teal-600 animate-spin mx-auto" />
-        <p className="text-sm font-semibold text-slate-700">Loading Profile Details...</p>
+        <p className="text-sm font-semibold text-ink">Loading Profile Details...</p>
       </div>
     );
   }
@@ -360,22 +360,22 @@ export default function ProfileEditorView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-6 sm:p-7 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="bg-surface rounded-card border border-line shadow-card p-6 sm:p-7 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-card bg-teal-50 text-teal-600 flex items-center justify-center font-semibold">
               <Sliders className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black text-slate-900">
+                <h2 className="text-lg font-semibold text-ink">
                   Google Business Profile Editor
                 </h2>
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">
                   LIVE PATCH
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-ink-subtle mt-0.5">
                 Edit storefront details, holiday hours, and services. Changes are previewed and audited with precise updateMask.
               </p>
             </div>
@@ -384,7 +384,7 @@ export default function ProfileEditorView({
           <button
             type="button"
             onClick={handleReviewChanges}
-            className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-98 shadow-sm"
+            className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-98 shadow-card"
           >
             <Save className="w-4 h-4" />
             <span>Review & Save Changes</span>
@@ -392,14 +392,14 @@ export default function ProfileEditorView({
         </div>
 
         {saveSuccessMessage && (
-          <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-2xl flex items-center gap-2 animate-in fade-in">
+          <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-card flex items-center gap-2 animate-in fade-in">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{saveSuccessMessage}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-2xl flex items-center gap-2">
+          <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold rounded-card flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -408,10 +408,10 @@ export default function ProfileEditorView({
         {/* Section 1: Business Description */}
         <div className="space-y-2 pt-2">
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-ink">
               Business Description (SEO Profile)
             </label>
-            <span className={`text-[11px] font-mono ${description.length >= 150 ? "text-emerald-600 font-bold" : "text-slate-400"}`}>
+            <span className={`text-xs font-mono ${description.length >= 150 ? "text-emerald-600 font-semibold" : "text-ink-subtle"}`}>
               {description.length} / 750 characters {description.length < 150 && "(Recommend ≥ 150 chars)"}
             </span>
           </div>
@@ -420,63 +420,63 @@ export default function ProfileEditorView({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Introduce your business to Google searchers. Describe your services, facilities, specialties, and why customers should choose you..."
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 leading-relaxed"
+            className="w-full px-4 py-3 bg-surface-muted border border-line rounded-card text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-500 leading-relaxed"
           />
         </div>
 
         {/* Section 2: Contact Info (Phone & Website) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div>
-            <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               Primary Phone Number
             </label>
             <div className="relative">
-              <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Phone className="w-4 h-4 text-ink-subtle absolute left-3.5 top-3" />
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98400 12345"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full pl-10 pr-4 py-2.5 bg-surface-muted border border-line rounded-card text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-ink mb-1">
               Website / Online Booking URL
             </label>
             <div className="relative">
-              <Globe className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Globe className="w-4 h-4 text-ink-subtle absolute left-3.5 top-3" />
               <input
                 type="url"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
                 placeholder="https://yourbusiness.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full pl-10 pr-4 py-2.5 bg-surface-muted border border-line rounded-card text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
           </div>
         </div>
 
         {/* Section 2b: Business Categories */}
-        <div className="space-y-3 pt-4 border-t border-slate-100">
+        <div className="space-y-3 pt-4 border-t border-line">
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-ink flex items-center gap-1.5">
               <Tags className="w-3.5 h-3.5 text-teal-600" />
               <span>Business Categories</span>
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-ink-subtle">
               Google uses these to decide which searches you appear in. Add 2–3 additional categories that match what you sell.
             </p>
           </div>
 
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs">
-            <span className="font-bold text-slate-800">Main category: </span>
-            <span className="text-slate-700">{location?.primaryCategory || "Not set"}</span>
-            <p className="text-[11px] text-slate-500 mt-1">
+          <div className="p-3 bg-surface-muted border border-line rounded-card text-xs">
+            <span className="font-semibold text-ink">Main category: </span>
+            <span className="text-ink">{location?.primaryCategory || "Not set"}</span>
+            <p className="text-xs text-ink-muted mt-1">
               To change your main category, use{" "}
-              <a href="https://business.google.com" target="_blank" rel="noreferrer" className="text-teal-700 font-bold hover:underline">
+              <a href="https://business.google.com" target="_blank" rel="noreferrer" className="text-teal-700 font-semibold hover:underline">
                 business.google.com
               </a>
               . Google may re-check your profile after a main category change.
@@ -484,11 +484,11 @@ export default function ProfileEditorView({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {categories.length === 0 && <span className="text-xs text-slate-400">No additional categories yet.</span>}
+            {categories.length === 0 && <span className="text-xs text-ink-subtle">No additional categories yet.</span>}
             {categories.map((c) => (
               <span
                 key={c.name || c.displayName}
-                className="px-3 py-1 bg-teal-50 border border-teal-200 rounded-xl text-xs font-semibold text-teal-900 inline-flex items-center gap-1.5"
+                className="px-3 py-1 bg-teal-50 border border-teal-200 rounded-control text-xs font-semibold text-teal-900 inline-flex items-center gap-1.5"
               >
                 <span>{c.displayName}</span>
                 <button
@@ -505,7 +505,7 @@ export default function ProfileEditorView({
 
           {categories.length < MAX_ADDITIONAL_CATEGORIES ? (
             <div className="relative max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-ink-subtle absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={catQuery}
@@ -518,11 +518,11 @@ export default function ProfileEditorView({
                 }}
                 placeholder="Search Google categories, e.g. sportswear, salon, dental"
                 aria-label="Search Google categories"
-                className="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full pl-9 pr-3.5 py-2 bg-surface-muted border border-line rounded-control text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
-              {catSearching && <RefreshCw className="w-3.5 h-3.5 text-slate-400 animate-spin absolute right-3 top-2.5" />}
+              {catSearching && <RefreshCw className="w-3.5 h-3.5 text-ink-subtle animate-spin absolute right-3 top-2.5" />}
               {catResults.length > 0 && (
-                <ul className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-lg">
+                <ul className="absolute z-20 mt-1 w-full max-h-64 overflow-y-auto bg-surface border border-line rounded-control shadow-lg">
                   {catResults
                     .filter((r) => !categories.some((c) => c.displayName.toLowerCase() === r.displayName.toLowerCase()))
                     .map((r) => (
@@ -530,7 +530,7 @@ export default function ProfileEditorView({
                         <button
                           type="button"
                           onClick={() => addCategory(r)}
-                          className="w-full text-left px-3.5 py-2 text-xs text-slate-800 hover:bg-teal-50 cursor-pointer"
+                          className="w-full text-left px-3.5 py-2 text-xs text-ink hover:bg-teal-50 cursor-pointer"
                         >
                           {r.displayName}
                         </button>
@@ -539,37 +539,37 @@ export default function ProfileEditorView({
                 </ul>
               )}
               {catQuery.trim().length >= 2 && !catSearching && !catError && catResults.length === 0 && (
-                <p className="text-[11px] text-slate-400 mt-1">No matching Google category. Try a shorter word.</p>
+                <p className="text-xs text-ink-subtle mt-1">No matching Google category. Try a shorter word.</p>
               )}
-              {catError && <p className="text-[11px] text-rose-600 mt-1">{catError}</p>}
+              {catError && <p className="text-xs text-rose-600 mt-1">{catError}</p>}
             </div>
           ) : (
-            <p className="text-[11px] text-slate-500">Google allows up to {MAX_ADDITIONAL_CATEGORIES} additional categories.</p>
+            <p className="text-xs text-ink-muted">Google allows up to {MAX_ADDITIONAL_CATEGORIES} additional categories.</p>
           )}
         </div>
 
         {/* Section 3: Regular Weekly Operating Hours */}
-        <div className="space-y-3 pt-4 border-t border-slate-100">
+        <div className="space-y-3 pt-4 border-t border-line">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-ink flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-teal-600" />
                 <span>Weekly Operating Hours</span>
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-ink-subtle">
                 Displayed in Google Search knowledge panel and Google Maps.
               </p>
             </div>
 
             {/* Sync microsite toggle */}
-            <label className="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer">
+            <label className="flex items-center gap-2 p-2 bg-surface-muted rounded-control border border-line cursor-pointer">
               <input
                 type="checkbox"
                 checked={syncMicrosite}
                 onChange={(e) => setSyncMicrosite(e.target.checked)}
                 className="w-3.5 h-3.5 text-teal-600 rounded border-slate-300 focus:ring-teal-500"
               />
-              <span className="text-[11px] font-semibold text-slate-700">
+              <span className="text-xs font-semibold text-ink">
                 Sync with TapGenie microsite hours
               </span>
             </label>
@@ -582,15 +582,15 @@ export default function ProfileEditorView({
               return (
                 <div
                   key={d.key}
-                  className={`p-3 rounded-2xl border transition-all ${
+                  className={`p-3 rounded-card border transition-all ${
                     isClosed
-                      ? "bg-slate-100/60 border-slate-200 text-slate-400"
-                      : "bg-slate-50/70 border-slate-200/80"
+                      ? "bg-surface-muted/60 border-line text-ink-subtle"
+                      : "bg-surface-muted/70 border-line"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-800">{d.label}</span>
-                    <label className="flex items-center gap-1 text-[10px] font-bold text-slate-500 cursor-pointer">
+                    <span className="text-xs font-semibold text-ink">{d.label}</span>
+                    <label className="flex items-center gap-1 text-xs font-semibold text-ink-muted cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isClosed}
@@ -617,9 +617,9 @@ export default function ProfileEditorView({
                             [d.key]: { ...dayConf, open: e.target.value },
                           })
                         }
-                        className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 font-mono"
+                        className="w-full px-2 py-1 text-xs bg-surface border border-line rounded-control text-ink font-mono"
                       />
-                      <span className="text-slate-400 text-xs">to</span>
+                      <span className="text-ink-subtle text-xs">to</span>
                       <input
                         type="time"
                         value={dayConf.close || "23:00"}
@@ -629,11 +629,11 @@ export default function ProfileEditorView({
                             [d.key]: { ...dayConf, close: e.target.value },
                           })
                         }
-                        className="w-full px-2 py-1 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 font-mono"
+                        className="w-full px-2 py-1 text-xs bg-surface border border-line rounded-control text-ink font-mono"
                       />
                     </div>
                   ) : (
-                    <p className="text-[11px] text-slate-400 font-medium py-1">Closed all day</p>
+                    <p className="text-xs text-ink-subtle font-medium py-1">Closed all day</p>
                   )}
                 </div>
               );
@@ -642,14 +642,14 @@ export default function ProfileEditorView({
         </div>
 
         {/* Section 4: Special / Holiday Hours */}
-        <div className="space-y-3 pt-4 border-t border-slate-100">
+        <div className="space-y-3 pt-4 border-t border-line">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-ink flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-teal-600" />
                 <span>Special Holiday & Festival Hours ({specialHours.length})</span>
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-xs text-ink-subtle">
                 Override regular schedules for public holidays, festivals (Diwali, Pongal, Christmas), or renovations.
               </p>
             </div>
@@ -657,7 +657,7 @@ export default function ProfileEditorView({
             <button
               type="button"
               onClick={handleAddSpecialHour}
-              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all"
+              className="px-3 py-1.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-all"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Holiday Date</span>
@@ -665,7 +665,7 @@ export default function ProfileEditorView({
           </div>
 
           {specialHours.length === 0 ? (
-            <div className="p-4 bg-slate-50/70 border border-slate-200/70 rounded-2xl text-center text-xs text-slate-400">
+            <div className="p-4 bg-surface-muted/70 border border-line rounded-card text-center text-xs text-ink-subtle">
               No special holiday schedules configured. Click "Add Holiday Date" above to add upcoming festival timings.
             </div>
           ) : (
@@ -673,7 +673,7 @@ export default function ProfileEditorView({
               {specialHours.map((sp, idx) => (
                 <div
                   key={idx}
-                  className="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3 bg-surface-muted border border-line rounded-card flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3">
                     <input
@@ -684,10 +684,10 @@ export default function ProfileEditorView({
                         updated[idx].date = e.target.value;
                         setSpecialHours(updated);
                       }}
-                      className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-800"
+                      className="px-3 py-1.5 bg-surface border border-line rounded-control text-xs font-mono text-ink"
                     />
 
-                    <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-xs text-ink-muted cursor-pointer">
                       <input
                         type="checkbox"
                         checked={Boolean(sp.isClosed)}
@@ -712,9 +712,9 @@ export default function ProfileEditorView({
                           updated[idx].open = e.target.value;
                           setSpecialHours(updated);
                         }}
-                        className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700"
+                        className="px-2 py-1 bg-surface border border-line rounded-control text-xs font-mono text-ink"
                       />
-                      <span className="text-slate-400 text-xs">to</span>
+                      <span className="text-ink-subtle text-xs">to</span>
                       <input
                         type="time"
                         value={sp.close || "18:00"}
@@ -723,7 +723,7 @@ export default function ProfileEditorView({
                           updated[idx].close = e.target.value;
                           setSpecialHours(updated);
                         }}
-                        className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-700"
+                        className="px-2 py-1 bg-surface border border-line rounded-control text-xs font-mono text-ink"
                       />
                     </div>
                   )}
@@ -731,7 +731,7 @@ export default function ProfileEditorView({
                   <button
                     type="button"
                     onClick={() => handleRemoveSpecialHour(idx)}
-                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer transition-all self-end sm:self-auto"
+                    className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-control cursor-pointer transition-all self-end sm:self-auto"
                     title="Remove holiday schedule"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -743,13 +743,13 @@ export default function ProfileEditorView({
         </div>
 
         {/* Section 5: Services Catalog */}
-        <div className="space-y-3 pt-4 border-t border-slate-100">
+        <div className="space-y-3 pt-4 border-t border-line">
           <div>
-            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold text-ink flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-teal-600" />
               <span>Services Catalog ({services.length})</span>
             </h3>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-ink-subtle">
               Specific services shown directly on your Google Business Profile listing.
             </p>
           </div>
@@ -760,11 +760,11 @@ export default function ProfileEditorView({
               value={newServiceInput}
               onChange={(e) => setNewServiceInput(e.target.value)}
               placeholder="e.g. your top products or services"
-              className="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="flex-1 px-3.5 py-2 bg-surface-muted border border-line rounded-control text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
             <button
               type="submit"
-              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer transition-all shrink-0"
+              className="px-3.5 py-2 bg-primary hover:bg-primary-hover text-white rounded-control text-xs font-semibold cursor-pointer transition-all shrink-0"
             >
               Add Service
             </button>
@@ -774,13 +774,13 @@ export default function ProfileEditorView({
             {services.map((svc) => (
               <span
                 key={svc}
-                className="px-3 py-1 bg-slate-100 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5"
+                className="px-3 py-1 bg-surface-muted border border-line rounded-control text-xs font-semibold text-ink inline-flex items-center gap-1.5"
               >
                 <span>{svc}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveService(svc)}
-                  className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                  className="text-ink-subtle hover:text-rose-600 cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -791,25 +791,25 @@ export default function ProfileEditorView({
       </div>
 
       {/* Audit Log Table of Changes */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-6 sm:p-7 space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div className="bg-surface rounded-card border border-line shadow-card p-6 sm:p-7 space-y-4">
+        <div className="flex items-center justify-between border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-slate-500" />
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <History className="w-4 h-4 text-ink-muted" />
+            <h3 className="text-xs font-semibold text-ink">
               Profile Change Audit History
             </h3>
           </div>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-xs text-ink-subtle">
             Recorded with user & timestamp
           </span>
         </div>
 
         {auditLogs.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-4">
+          <p className="text-xs text-ink-subtle text-center py-4">
             No profile modifications recorded yet. Any saved changes will be logged here.
           </p>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line">
             {auditLogs.map((log) => {
               const meta = (log.metadata as any) || {};
               const diffs = meta.diffs || [];
@@ -817,16 +817,16 @@ export default function ProfileEditorView({
                 <div key={log.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900">{log.actorEmail}</span>
-                      <span className="px-2 py-0.2 bg-teal-50 text-teal-700 rounded-md font-mono text-[10px] font-bold">
+                      <span className="font-semibold text-ink">{log.actorEmail}</span>
+                      <span className="px-2 py-0.2 bg-teal-50 text-teal-700 rounded-md font-mono text-xs font-semibold">
                         mask: {meta.updateMask || "profile"}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-ink-muted">
                       Modified {diffs.length} field(s): {diffs.map((d: any) => d.field).join(", ")}
                     </p>
                   </div>
-                  <span className="text-[11px] text-slate-400 font-mono shrink-0">
+                  <span className="text-xs text-ink-subtle font-mono shrink-0">
                     {new Date(log.createdAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -844,20 +844,20 @@ export default function ProfileEditorView({
       {/* Before vs After Diff Confirmation Modal */}
       {showDiffModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="bg-surface rounded-card max-w-2xl w-full border border-line shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95">
+            <div className="flex items-center justify-between border-b border-line pb-4">
               <div>
-                <h3 className="text-base font-black text-slate-900">
+                <h3 className="text-base font-semibold text-ink">
                   Confirm Profile Changes (Before & After)
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Review exact modifications before publishing live to Google Business Profile.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDiffModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+                className="p-1.5 text-ink-subtle hover:text-ink-muted rounded-control cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -866,31 +866,31 @@ export default function ProfileEditorView({
             {/* Diffs List */}
             <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
               {pendingDiffs.map((d) => (
-                <div key={d.field} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <div key={d.field} className="p-4 bg-surface-muted rounded-card border border-line space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-ink">
                       {d.label}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-semibold">
                       updateMask: {d.field === "description" ? "profile" : d.field === "phone" ? "phoneNumbers" : d.field === "additionalCategories" ? "categories" : d.field}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-2.5 bg-rose-50/70 border border-rose-100 rounded-xl space-y-1">
-                      <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">
+                    <div className="p-2.5 bg-rose-50/70 border border-rose-100 rounded-control space-y-1">
+                      <span className="text-xs font-semibold text-rose-700 block">
                         Before (Live on Google)
                       </span>
-                      <div className="text-slate-700 font-mono text-[11px] break-words">
+                      <div className="text-ink font-mono text-xs break-words">
                         {typeof d.before === "object" ? JSON.stringify(d.before, null, 1) : String(d.before)}
                       </div>
                     </div>
 
-                    <div className="p-2.5 bg-emerald-50/70 border border-emerald-100 rounded-xl space-y-1">
-                      <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">
+                    <div className="p-2.5 bg-emerald-50/70 border border-emerald-100 rounded-control space-y-1">
+                      <span className="text-xs font-semibold text-emerald-700 block">
                         After (Proposed Update)
                       </span>
-                      <div className="text-slate-800 font-mono text-[11px] font-bold break-words">
+                      <div className="text-ink font-mono text-xs font-semibold break-words">
                         {typeof d.after === "object" ? JSON.stringify(d.after, null, 1) : String(d.after)}
                       </div>
                     </div>
@@ -900,17 +900,17 @@ export default function ProfileEditorView({
             </div>
 
             {syncMicrosite && (
-              <p className="text-[11px] text-teal-700 bg-teal-50 border border-teal-200 p-2.5 rounded-xl font-medium">
+              <p className="text-xs text-teal-700 bg-teal-50 border border-teal-200 p-2.5 rounded-control font-medium">
                 ✓ Operating hours will also be automatically updated on your TapGenie customer microsite.
               </p>
             )}
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
               <button
                 type="button"
                 disabled={isSaving}
                 onClick={() => setShowDiffModal(false)}
-                className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold cursor-pointer transition-all"
+                className="px-4 py-2.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold cursor-pointer transition-all"
               >
                 Cancel
               </button>
@@ -918,7 +918,7 @@ export default function ProfileEditorView({
                 type="button"
                 disabled={isSaving}
                 onClick={handleConfirmPublish}
-                className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-98 disabled:opacity-50"
+                className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-all active:scale-98 disabled:opacity-50"
               >
                 {isSaving ? (
                   <>

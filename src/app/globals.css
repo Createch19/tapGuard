@@ -30,6 +30,49 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
+
+  /*
+   * TapGenie design system (dashboard + admin).
+   * Rules: body text 14px (text-sm), nothing smaller than 12px (text-xs);
+   * weights 400/500/600 only; teal is the only brand colour;
+   * green/amber/red are for status only. Use the components in
+   * src/components/ui instead of styling buttons/cards by hand.
+   */
+
+  /* Brand */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-light);
+
+  /* Surfaces & lines */
+  --color-canvas: var(--background);
+  --color-surface: var(--card);
+  --color-surface-muted: var(--muted-light);
+  --color-line: var(--border);
+  --color-line-strong: #CBD5E1;
+
+  /* Text */
+  --color-ink: var(--foreground);
+  --color-ink-muted: var(--muted);
+  --color-ink-subtle: #94A3B8;
+
+  /* Status (never decorative) */
+  --color-success: #059669;
+  --color-success-soft: #ECFDF5;
+  --color-warning: #B45309;
+  --color-warning-soft: #FFFBEB;
+  --color-danger: #E11D48;
+  --color-danger-soft: #FFF1F2;
+  --color-info: #0369A1;
+  --color-info-soft: #F0F9FF;
+
+  /* Shape */
+  --radius-control: 0.5rem; /* buttons, inputs, chips: rounded-control */
+  --radius-card: 0.75rem;   /* cards, panels, modals: rounded-card */
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+  --shadow-pop: 0 10px 30px -10px rgb(15 23 42 / 0.25);
 }
 
 /* Force light color-scheme */

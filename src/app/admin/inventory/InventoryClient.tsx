@@ -77,20 +77,20 @@ export default function InventoryClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/90 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            NFC Hardware Inventory & Batches
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">
+            Card Inventory
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Fleet overview of all pre-printed ghost links, active cards, and production runs
+          <p className="text-sm text-ink-muted mt-1">
+            All pre-printed cards, which are active, and each production batch.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <button
             onClick={handleExportCSV}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-surface hover:bg-surface-muted text-ink border border-line rounded-control text-xs font-semibold shadow-card"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -98,7 +98,7 @@ export default function InventoryClient({
 
           <Link
             href="/admin/inventory/generate"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white rounded-control text-xs font-semibold shadow-card"
           >
             <Plus className="w-4 h-4 text-teal-400" />
             <span>Generate New Batch</span>
@@ -108,16 +108,16 @@ export default function InventoryClient({
 
       {/* Inventory Counters */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="bg-surface p-5 rounded-card border border-line shadow-card">
+          <div className="flex items-center justify-between text-ink-subtle mb-2">
+            <span className="text-xs font-semibold text-ink-muted">
               Ghost Links In Stock
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-control bg-amber-50 text-amber-600 flex items-center justify-center">
               <PackageOpen className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black text-slate-900 mb-0.5">
+          <div className="text-3xl font-semibold text-ink mb-0.5">
             {unassignedCount}
           </div>
           <div className="text-xs text-amber-700 font-semibold">
@@ -125,54 +125,54 @@ export default function InventoryClient({
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="bg-surface p-5 rounded-card border border-line shadow-card">
+          <div className="flex items-center justify-between text-ink-subtle mb-2">
+            <span className="text-xs font-semibold text-ink-muted">
               Assigned & Active Cards
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-control bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <PackageCheck className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black text-slate-900 mb-0.5">
+          <div className="text-3xl font-semibold text-ink mb-0.5">
             {activeCount}
           </div>
-          <div className="text-xs text-slate-400">Deployed in retail & venues</div>
+          <div className="text-xs text-ink-subtle">Deployed in retail & venues</div>
         </div>
 
-        <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="bg-surface p-5 rounded-card border border-line shadow-card">
+          <div className="flex items-center justify-between text-ink-subtle mb-2">
+            <span className="text-xs font-semibold text-ink-muted">
               Total Manufactured
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-control bg-sky-50 text-sky-600 flex items-center justify-center">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black text-slate-900 mb-0.5">
+          <div className="text-3xl font-semibold text-ink mb-0.5">
             {cards.length}
           </div>
-          <div className="text-xs text-slate-400">Lifetime inventory size</div>
+          <div className="text-xs text-ink-subtle">Lifetime inventory size</div>
         </div>
       </div>
 
       {/* Filter and Search */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-ink-subtle absolute left-3.5 top-3" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by code (TAP-801), business name or slug..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs"
+            className="w-full pl-10 pr-4 py-2.5 bg-surface border border-line rounded-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-card"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-4 py-2.5 bg-white border border-slate-200 rounded-2xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs"
+          className="px-4 py-2.5 bg-surface border border-line rounded-card text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-card"
         >
           <option value="all">All Statuses ({cards.length})</option>
           <option value="unassigned">Unassigned Ghost Links ({unassignedCount})</option>
@@ -182,11 +182,11 @@ export default function InventoryClient({
       </div>
 
       {/* Inventory Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50/80 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider text-[11px]">
+              <tr className="bg-surface-muted/80 border-b border-line text-ink-muted font-semibold text-xs">
                 <th className="py-3.5 px-5">Activation Code</th>
                 <th className="py-3.5 px-4">Hardware Status</th>
                 <th className="py-3.5 px-4">Assigned Tenant</th>
@@ -195,26 +195,26 @@ export default function InventoryClient({
                 <th className="py-3.5 px-5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {filtered.map((card) => (
-                <tr key={card.id} className="hover:bg-slate-50/60 transition-colors">
+                <tr key={card.id} className="hover:bg-surface-muted/60 transition-colors">
                   <td className="py-4 px-5">
-                    <span className="font-mono font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
+                    <span className="font-mono font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-control">
                       {card.shortCode}
                     </span>
                   </td>
 
                   <td className="py-4 px-4">
                     {card.status === "UNASSIGNED" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                         Ghost Link (Unassigned)
                       </span>
                     ) : card.status === "ACTIVE" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         Active
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-muted text-ink-muted">
                         {card.status}
                       </span>
                     )}
@@ -223,23 +223,23 @@ export default function InventoryClient({
                   <td className="py-4 px-4">
                     {card.tenantName ? (
                       <div>
-                        <span className="font-bold text-slate-900 block">
+                        <span className="font-semibold text-ink block">
                           {card.tenantName}
                         </span>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-xs text-ink-subtle">
                           {card.label || "No location label"}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-slate-400 italic">Unclaimed</span>
+                      <span className="text-ink-subtle italic">Unclaimed</span>
                     )}
                   </td>
 
-                  <td className="py-4 px-4 text-slate-600 font-medium">
+                  <td className="py-4 px-4 text-ink-muted font-medium">
                     {card.batchName || "Direct Provision"}
                   </td>
 
-                  <td className="py-4 px-4 font-mono text-[11px] text-slate-500">
+                  <td className="py-4 px-4 font-mono text-xs text-ink-muted">
                     /tap/{card.urlSlug}
                   </td>
 
@@ -248,7 +248,7 @@ export default function InventoryClient({
                       {card.status === "UNASSIGNED" && (
                         <Link
                           href={`/claim?code=${encodeURIComponent(card.shortCode)}`}
-                          className="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[11px] font-semibold transition-colors shadow-2xs"
+                          className="px-2.5 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-control text-xs font-semibold transition-colors shadow-card"
                         >
                           Assign
                         </Link>
@@ -257,7 +257,7 @@ export default function InventoryClient({
                         href={`/tap/${card.urlSlug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 inline-flex items-center gap-1 text-[11px] font-semibold"
+                        className="p-1.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-muted inline-flex items-center gap-1 text-xs font-semibold"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Test Scan</span>
