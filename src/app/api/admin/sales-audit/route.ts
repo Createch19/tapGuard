@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireSuperAdmin, type AuthSessionUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { PlacesLimitError, PlacesNotConfiguredError, getPlacesUsage, searchBusinessesByName } from "@/lib/places";
-import { SalesAuditLimitError, cleanAuditKeywords, runSalesAudit, suggestKeywords } from "@/lib/sales-audit";
+import { SalesAuditLimitError, cleanAuditKeywords, isOldScoring, runSalesAudit, suggestKeywords } from "@/lib/sales-audit";
 
 export const maxDuration = 60;
 
@@ -30,11 +30,14 @@ export async function GET() {
     prisma.salesAudit.findMany({
       orderBy: { createdAt: "desc" },
       take: 20,
-      select: { id: true, businessName: true, address: true, score: true, createdAt: true, createdByName: true },
+      select: { id: true, businessName: true, address: true, score: true, createdAt: true, createdByName: true, resultJson: true },
     }),
     getPlacesUsage(),
   ]);
-  return NextResponse.json({ audits, usage });
+  return NextResponse.json({
+    audits: audits.map(({ resultJson, ...a }) => ({ ...a, oldScoring: isOldScoring(resultJson) })),
+    usage,
+  });
 }
 
 /** action "search": find businesses by name. action "run": run (or reuse) an audit. */

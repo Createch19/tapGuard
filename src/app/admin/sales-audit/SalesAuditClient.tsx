@@ -34,6 +34,8 @@ interface RecentAudit {
   score: number;
   createdAt: string;
   createdByName: string | null;
+  /** Saved before the current scoring rules. */
+  oldScoring?: boolean;
 }
 
 interface Usage {
@@ -347,6 +349,9 @@ export default function SalesAuditClient() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not open the audit");
       setReport(json.report);
+      if (json.oldScoring) {
+        setNotice("This audit used the old scoring rules, so its score is out of date. Search for the business again and run a new audit before showing it to a customer.");
+      }
       setSelected(null);
       setResults(null);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -501,8 +506,9 @@ export default function SalesAuditClient() {
                   <button onClick={() => openAudit(a.id)} className="w-full text-left rounded-control p-2.5 hover:bg-surface-muted">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-sm text-ink truncate">{a.businessName}</span>
-                      <span className={`text-xs font-semibold ${scoreTone(a.score).text}`}>{a.score}</span>
+                      <span className={`text-xs font-semibold ${a.oldScoring ? "text-ink-subtle" : scoreTone(a.score).text}`}>{a.score}</span>
                     </div>
+                    {a.oldScoring && <div className="text-xs font-medium text-warning">Old scoring – run again</div>}
                     <div className="text-xs text-ink-muted">
                       {formatDateTime(a.createdAt)}
                       {a.createdByName ? ` · ${a.createdByName}` : ""}

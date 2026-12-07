@@ -16,6 +16,13 @@ import { distanceKm, getPlaceDetails, searchPlaceIds, searchPlacesWithRatings, t
 import { checkWebsite, type WebsiteCheck } from "@/lib/website-check";
 
 export const SALES_AUDIT_DAILY_LIMIT = 30;
+/** Bump when the scoring rules change, so older saved audits are not reused or shown as current. */
+export const SALES_AUDIT_SCORING_VERSION = 2;
+
+/** True for audits saved before the current scoring rules. */
+export function isOldScoring(report: unknown): boolean {
+  return (report as { scoringVersion?: number } | null)?.scoringVersion !== SALES_AUDIT_SCORING_VERSION;
+}
 export const MAX_AUDIT_KEYWORDS = 3;
 const REUSE_MS = 24 * 60 * 60 * 1000;
 const RADIUS_KM = 5;
@@ -63,6 +70,8 @@ export interface SalesAuditReport {
   areaAverage: { rating: number | null; reviewCount: number | null };
   competitorQuery: string;
   generatedAt: string;
+  /** Missing on audits made before scoring version 2. */
+  scoringVersion?: number;
 }
 
 export class SalesAuditLimitError extends Error {
@@ -311,7 +320,7 @@ export async function runSalesAudit(
     where: { placeId, createdAt: { gte: new Date(Date.now() - REUSE_MS) } },
     orderBy: { createdAt: "desc" },
   });
-  if (recent && [...recent.keywords].sort().join("|") === [...kws].sort().join("|")) {
+  if (recent && !isOldScoring(recent.resultJson) && [...recent.keywords].sort().join("|") === [...kws].sort().join("|")) {
     return { id: recent.id, report: recent.resultJson as unknown as SalesAuditReport, reused: true };
   }
 
@@ -385,6 +394,7 @@ export async function runSalesAudit(
     },
     competitorQuery,
     generatedAt: new Date().toISOString(),
+    scoringVersion: SALES_AUDIT_SCORING_VERSION,
   };
 
   const saved = await prisma.salesAudit.create({
