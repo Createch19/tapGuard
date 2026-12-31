@@ -11,6 +11,7 @@
     "migrate": "tsx prisma/migrate-plans.ts",
     "start": "tsx prisma/migrate-plans.ts && next start",
     "lint": "eslint",
+    "db:fix-plan-limits": "tsx prisma/fix-plan-limits.ts",
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo.ts"
   },
