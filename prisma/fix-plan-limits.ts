@@ -10,7 +10,10 @@ import { Pool } from "pg";
  * - Raises tenants.max_cards to at least their plan limit. Never lowers a
  *   tenant who was granted more than the plan limit.
  * - Prices are NOT touched.
- * - Idempotent: safe to re-run; a second run reports no changes.
+ * - ONE-TIME: guarded by a marker row in one_time_fixes
+ *   ('fix-plan-limits-2026-12-31'). Once applied, later runs (e.g. from the
+ *   start script on every deploy/restart) exit immediately after one fast
+ *   marker check. --dry-run never writes the marker.
  *
  * Usage (staging/deploy time, dry-run first):
  *   npx tsx prisma/fix-plan-limits.ts --dry-run
@@ -48,6 +51,24 @@ export async function fixPlanLimits(dryRun: boolean): Promise<void> {
   const client = await pool.connect();
   const prefix = dryRun ? "[dry-run] would" : "✅";
   try {
+    // One-time guard: fast marker check so start-script runs after the
+    // first application are a no-op.
+    if (!dryRun) {
+      await client.query(
+        `CREATE TABLE IF NOT EXISTS one_time_fixes (
+           name TEXT PRIMARY KEY,
+           applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+         )`,
+      );
+      const marker = await client.query(
+        `SELECT 1 FROM one_time_fixes WHERE name = $1`,
+        ["fix-plan-limits-2026-12-31"],
+      );
+      if (marker.rowCount) {
+        console.log("✔ Plan card limits fix already applied once; skipping.");
+        return;
+      }
+    }
     console.log(dryRun ? "🔍 Dry run — no changes will be written." : "🛠️ Applying plan card limits…");
 
     // 1. plan_configs
@@ -94,7 +115,13 @@ export async function fixPlanLimits(dryRun: boolean): Promise<void> {
       }
     }
 
-    console.log(dryRun ? "🔍 Dry run complete." : "✅ Plan card limits aligned.");
+    if (!dryRun) {
+      await client.query(
+        `INSERT INTO one_time_fixes (name) VALUES ($1) ON CONFLICT (name) DO NOTHING`,
+        ["fix-plan-limits-2026-12-31"],
+      );
+    }
+    console.log(dryRun ? "🔍 Dry run complete." : "✅ Plan card limits aligned (one-time fix recorded).");
   } finally {
     client.release();
     await pool.end();
