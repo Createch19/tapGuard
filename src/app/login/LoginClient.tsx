@@ -64,7 +64,7 @@ export default function LoginClient() {
           <span>TapGenie</span>
         </Link>
         <span className="text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-          Enterprise Access
+          Business Access
         </span>
       </header>
 
@@ -114,6 +114,7 @@ export default function LoginClient() {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-none"
                 >
@@ -128,6 +129,18 @@ export default function LoginClient() {
                 <span>{errorMessage}</span>
               </div>
             )}
+
+            <div className="flex items-center justify-between text-xs">
+              <Link href="/forgot-password" className="font-semibold text-teal-700 hover:text-teal-800 underline">
+                Forgot password?
+              </Link>
+              <a
+                href="mailto:support@creaitechnology.com"
+                className="font-medium text-slate-500 hover:text-slate-700 underline"
+              >
+                Need help signing in?
+              </a>
+            </div>
 
             <button
               type="submit"
@@ -146,7 +159,15 @@ export default function LoginClient() {
           </form>
 
           <div className="mt-6 text-center text-xs text-slate-400 border-t border-slate-100 pt-4">
-            Looking for public review? Tap an NFC card or scan a QR code.
+            New to TapGenie?{" "}
+            <Link href="/claim" className="font-semibold text-teal-700 underline">
+              Activate your card
+            </Link>{" "}
+            or email{" "}
+            <a href="mailto:support@creaitechnology.com" className="font-semibold text-teal-700 underline">
+              support@creaitechnology.com
+            </a>{" "}
+            to set up your business account.
           </div>
         </div>
       </div>

@@ -13,9 +13,23 @@ export async function POST(request: NextRequest) {
 
     // If super admin is claiming on behalf of a tenant or specified tenantId
     const body = await request.json();
-    const { shortCode, label, targetTenantId } = body;
+    const { shortCode, label, targetTenantId, confirmTenantAssignment } = body;
 
-    if (user.role === "SUPER_ADMIN" && targetTenantId) {
+    if (user.role === "SUPER_ADMIN") {
+      // Provisioning must always name its target explicitly, and assigning
+      // to a business other than the admin's own needs explicit confirmation.
+      if (!targetTenantId) {
+        return NextResponse.json(
+          { error: "Select the business this card should be assigned to." },
+          { status: 400 }
+        );
+      }
+      if (targetTenantId !== user.tenantId && confirmTenantAssignment !== true) {
+        return NextResponse.json(
+          { error: "Please confirm the business this card should be assigned to." },
+          { status: 400 }
+        );
+      }
       tenantId = targetTenantId;
     }
 

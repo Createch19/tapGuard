@@ -1,6 +1,9 @@
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import SubscriptionClient from "./SubscriptionClient";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Subscription — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

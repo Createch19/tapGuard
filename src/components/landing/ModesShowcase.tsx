@@ -42,7 +42,7 @@ export default function ModesShowcase() {
         ],
       },
       tagColor: "bg-amber-50 text-amber-800 border-amber-200",
-      ctaUrl: "/tap/tap-805-ghost",
+      ctaUrl: "/demo?mode=review",
       ctaText: "Test Google Review Flow",
     },
     {
@@ -64,7 +64,7 @@ export default function ModesShowcase() {
         ],
       },
       tagColor: "bg-teal-50 text-teal-800 border-teal-200",
-      ctaUrl: "/tap/artisan-counter",
+      ctaUrl: "/demo?mode=microsite",
       ctaText: "Preview Live Microsite",
     },
     {
@@ -86,7 +86,7 @@ export default function ModesShowcase() {
         ],
       },
       tagColor: "bg-emerald-50 text-emerald-800 border-emerald-200",
-      ctaUrl: "/tap/artisan-counter",
+      ctaUrl: "/demo?mode=microsite",
       ctaText: "See UPI Payment Demo",
     },
     {
@@ -108,7 +108,7 @@ export default function ModesShowcase() {
         ],
       },
       tagColor: "bg-purple-50 text-purple-800 border-purple-200",
-      ctaUrl: "/tap/tap-805-ghost",
+      ctaUrl: "/demo?mode=social",
       ctaText: "View Social Hub Demo",
     },
     {
@@ -130,7 +130,7 @@ export default function ModesShowcase() {
         ],
       },
       tagColor: "bg-rose-50 text-rose-800 border-rose-200",
-      ctaUrl: "/tap/artisan-counter",
+      ctaUrl: "/demo?mode=microsite",
       ctaText: "View Food Hub Demo",
     },
   ];

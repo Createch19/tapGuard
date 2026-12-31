@@ -63,7 +63,7 @@ export const QR_CENTERPIECES: Record<string, { label: string; svgDataUri: string
       "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23eab308' width='48' height='48'><path d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'/></svg>",
   },
   tapguard: {
-    label: "TapGuard Shield",
+    label: "TapGenie Shield",
     svgDataUri:
       "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d9488' width='48' height='48'><path d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z'/></svg>",
   },
@@ -182,7 +182,7 @@ export const INDUSTRY_PRESETS: QrPreset[] = [
   },
   {
     id: "tapguard",
-    name: "TapGuard Brand Standard",
+    name: "TapGenie Brand Standard",
     industry: "All Businesses",
     iconName: "Shield",
     dotType: "rounded",
@@ -200,7 +200,7 @@ export const INDUSTRY_PRESETS: QrPreset[] = [
     cornersDotColor: "#14b8a6",
     backgroundColor: "#ffffff",
     centerpieceIcon: "tapguard",
-    description: "Signature Teal & Emerald trust gradient, balanced modern aesthetic, TapGuard shield icon.",
+    description: "Signature Teal & Emerald trust gradient, balanced modern aesthetic, TapGenie shield icon.",
   },
 ];
 

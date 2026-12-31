@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { AlertCircle, ShieldAlert, ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Card status — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

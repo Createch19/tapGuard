@@ -87,6 +87,36 @@ export async function PUT(request: NextRequest) {
       });
     }
 
+    // Webhook dispatch ON with no URL silently drops alerts; reject it.
+    const effectiveWebhookUrl =
+      typeof webhookUrl !== "undefined"
+        ? webhookUrl
+          ? String(webhookUrl).trim()
+          : null
+        : undefined;
+    if (reviewAlertWebhook === true && effectiveWebhookUrl === null) {
+      return NextResponse.json(
+        {
+          error:
+            "Webhook alerts are on, but no Webhook URL is set. Add a URL or turn webhook dispatch off.",
+        },
+        { status: 400 }
+      );
+    }
+    if (effectiveWebhookUrl) {
+      try {
+        const parsed = new URL(effectiveWebhookUrl);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          throw new Error("bad protocol");
+        }
+      } catch {
+        return NextResponse.json(
+          { error: "Webhook URL must be a valid http(s) URL." },
+          { status: 400 }
+        );
+      }
+    }
+
     const updated = await prisma.tenant.update({
       where: { id: tenantId },
       data: {

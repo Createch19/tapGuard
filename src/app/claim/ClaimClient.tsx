@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CreditCard, CheckCircle, AlertCircle, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import type { AuthSessionUser } from "@/lib/auth-utils";
+import { cardQuota } from "@/lib/plan-limits";
 
 interface AdminTenantOption {
   id: string;
@@ -23,6 +24,8 @@ interface ClaimClientProps {
     activeCardCount: number;
   } | null;
   adminTenants?: AdminTenantOption[];
+  selectedPlan?: string;
+  selectedBilling?: string;
 }
 
 export default function ClaimClient({
@@ -30,13 +33,16 @@ export default function ClaimClient({
   user,
   tenant,
   adminTenants = [],
+  selectedPlan = "",
+  selectedBilling = "",
 }: ClaimClientProps) {
   const router = useRouter();
   const [shortCode, setShortCode] = useState(initialCode);
   const [label, setLabel] = useState("");
-  const [selectedTenantId, setSelectedTenantId] = useState(
-    adminTenants.length > 0 ? adminTenants[0].id : ""
-  );
+  // Safety: never pre-select an arbitrary tenant. Default only to the
+  // signed-in user's own business; otherwise force an explicit choice.
+  const [selectedTenantId, setSelectedTenantId] = useState(tenant?.id ?? "");
+  const [tenantConfirmed, setTenantConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -44,6 +50,12 @@ export default function ClaimClient({
 
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
   const hasNoTenant = !isSuperAdmin && !tenant;
+  const selectedAdminTenant = adminTenants.find((t) => t.id === selectedTenantId);
+  const quotaTarget = isSuperAdmin ? selectedAdminTenant : tenant;
+  const quota = quotaTarget
+    ? cardQuota(quotaTarget.activeCardCount, quotaTarget.maxCards)
+    : null;
+  const quotaFull = Boolean(quota && !quota.hasFreeSlot);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,6 +66,20 @@ export default function ClaimClient({
 
     if (isSuperAdmin && !selectedTenantId) {
       setError("Please select a business tenant to assign this card to.");
+      return;
+    }
+
+    if (isSuperAdmin && !tenantConfirmed) {
+      setError(
+        `Please confirm this card should be assigned to ${selectedAdminTenant?.name ?? "the selected business"}.`
+      );
+      return;
+    }
+
+    if (quotaFull) {
+      setError(
+        `Card quota reached (${quota?.activeCards}/${quota?.maxCards}). Upgrade the plan or deactivate a card before activating another.`
+      );
       return;
     }
 
@@ -68,6 +94,7 @@ export default function ClaimClient({
           shortCode: shortCode.trim(),
           label: label.trim(),
           targetTenantId: isSuperAdmin ? selectedTenantId : undefined,
+          confirmTenantAssignment: isSuperAdmin ? tenantConfirmed : undefined,
         }),
       });
 
@@ -78,7 +105,7 @@ export default function ClaimClient({
       }
 
       const matchedAdminTenant = adminTenants.find((t) => t.id === selectedTenantId);
-      setAssignedTenantName(tenant?.name || matchedAdminTenant?.name || "the business");
+      setAssignedTenantName(matchedAdminTenant?.name || tenant?.name || "the business");
       setSuccess(true);
 
       setTimeout(() => {
@@ -139,6 +166,12 @@ export default function ClaimClient({
             <p className="text-xs sm:text-sm text-slate-500">
               Link your pre-printed NFC review card or stand directly to your business account.
             </p>
+            {selectedPlan && (
+              <p className="mt-2 inline-block rounded-full bg-teal-50 border border-teal-200 px-3 py-1 text-[11px] font-semibold text-teal-800">
+                Selected plan: {selectedPlan}
+                {selectedBilling ? ` · ${selectedBilling} billing` : ""}
+              </p>
+            )}
           </div>
 
           {!user ? (
@@ -149,7 +182,12 @@ export default function ClaimClient({
                 Business Sign In Required
               </h3>
               <p className="text-xs text-slate-500 mb-4">
-                To link this card to your location, please sign in or register your business on TapGenie.
+                Sign in with your business account to link this card. New to
+                TapGenie? Email{" "}
+                <a href="mailto:support@creaitechnology.com" className="font-semibold text-teal-700 underline">
+                  support@creaitechnology.com
+                </a>{" "}
+                and we will set up your business account and plan.
               </p>
               <Link
                 href={`/login?redirect=/claim?code=${encodeURIComponent(shortCode)}`}
@@ -215,11 +253,16 @@ export default function ClaimClient({
                     </label>
                     <select
                       value={selectedTenantId}
-                      onChange={(e) => setSelectedTenantId(e.target.value)}
+                      aria-label="Select target business tenant"
+                      onChange={(e) => {
+                        setSelectedTenantId(e.target.value);
+                        setTenantConfirmed(false);
+                      }}
                       className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 text-white rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-400"
                     >
+                      <option value="">Select a business…</option>
                       {adminTenants.length === 0 ? (
-                        <option value="">No active tenants found</option>
+                        <option value="" disabled>No active tenants found</option>
                       ) : (
                         adminTenants.map((t) => (
                           <option key={t.id} value={t.id}>
@@ -229,6 +272,21 @@ export default function ClaimClient({
                       )}
                     </select>
                   </div>
+                  {selectedAdminTenant && (
+                    <label className="flex items-start gap-2 pt-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={tenantConfirmed}
+                        onChange={(e) => setTenantConfirmed(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 accent-teal-500"
+                      />
+                      <span className="text-[11px] leading-relaxed text-slate-200">
+                        I confirm this card must be assigned to{" "}
+                        <strong className="text-white">{selectedAdminTenant.name}</strong>{" "}
+                        ({selectedAdminTenant.activeCardCount}/{selectedAdminTenant.maxCards} cards active).
+                      </span>
+                    </label>
+                  )}
                 </div>
               ) : tenant ? (
                 <div className="bg-teal-50/70 p-3.5 rounded-2xl border border-teal-100 flex items-center justify-between text-xs">
@@ -275,6 +333,17 @@ export default function ClaimClient({
                 />
               </div>
 
+              {quotaFull && quota && (
+                <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>
+                    Card quota reached ({quota.activeCards}/{quota.maxCards}
+                    {quota.isOverLimit ? `, ${quota.usagePercent}% — over limit` : ""}).
+                    Upgrade the plan or deactivate a card before activating another.
+                  </span>
+                </div>
+              )}
+
               {error && (
                 <div className="flex items-center gap-2 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -284,7 +353,7 @@ export default function ClaimClient({
 
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || quotaFull || (isSuperAdmin && (!selectedTenantId || !tenantConfirmed))}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-teal-600 hover:bg-teal-700 disabled:opacity-70 text-white font-semibold rounded-xl text-sm shadow-sm transition-all"
               >
                 {isSubmitting ? (
@@ -302,7 +371,10 @@ export default function ClaimClient({
       </div>
 
       <footer className="text-center text-xs text-slate-400 py-2">
-        TapGenie B2B Platform — Instant NFC Activation
+        TapGenie B2B Platform — Instant NFC Activation · Need help?{" "}
+        <a href="mailto:support@creaitechnology.com" className="font-semibold text-teal-700 underline">
+          support@creaitechnology.com
+        </a>
       </footer>
     </div>
   );

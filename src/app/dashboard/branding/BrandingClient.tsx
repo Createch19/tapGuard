@@ -65,6 +65,16 @@ interface BrandingClientProps {
   };
 }
 
+/** Uploaded logos are stored as data URIs; never show that raw base64 in a URL field. */
+function logoUrlFieldValue(value: string): string {
+  return value.startsWith("data:") ? "" : value;
+}
+function logoUrlPlaceholder(value: string): string {
+  return value.startsWith("data:")
+    ? "Uploaded logo saved — paste a URL to replace it"
+    : "https://example.com/logo.png";
+}
+
 export default function BrandingClient({
   tenant,
   branding: initialBranding,
@@ -1316,12 +1326,12 @@ export default function BrandingClient({
 
                         <input
                           type="url"
-                          value={logoUrl || profile.logoUrl || ""}
+                          value={logoUrlFieldValue(logoUrl || profile.logoUrl || "")}
                           onChange={(e) => {
                             setLogoUrl(e.target.value);
                             setProfile((prev) => ({ ...prev, logoUrl: e.target.value }));
                           }}
-                          placeholder="https://example.com/logo.png"
+                          placeholder={logoUrlPlaceholder(logoUrl || profile.logoUrl || "")}
                           className="w-full px-3 py-1.5 bg-surface-muted border border-slate-300 rounded-control text-xs font-medium text-ink focus:bg-surface focus:ring-1 focus:ring-teal-500"
                         />
                       </div>
@@ -1924,12 +1934,12 @@ export default function BrandingClient({
               </div>
               <input
                 type="url"
-                value={logoUrl || profile.logoUrl || ""}
+                value={logoUrlFieldValue(logoUrl || profile.logoUrl || "")}
                 onChange={(e) => {
                   setLogoUrl(e.target.value);
                   setProfile((prev) => ({ ...prev, logoUrl: e.target.value }));
                 }}
-                placeholder="https://example.com/logo.png"
+                placeholder={logoUrlPlaceholder(logoUrl || profile.logoUrl || "")}
                 className="w-full px-3.5 py-2.5 bg-surface-muted border border-line rounded-control text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-surface text-ink"
               />
             </div>

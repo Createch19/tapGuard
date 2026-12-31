@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import LoginClient from "./LoginClient";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Sign in — TapGenie" };
 
 export default function LoginPage() {
   return (

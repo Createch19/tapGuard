@@ -18,6 +18,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { formatDate } from "@/lib/format-date";
+import { cardQuota } from "@/lib/plan-limits";
 
 interface PlanConfigItem {
   id: string;
@@ -94,11 +95,13 @@ export default function SubscriptionClient({
       prioritySupport: tenant.plan === "BUSINESS" || tenant.plan === "ENTERPRISE",
     };
 
-  const remainingSlots = Math.max(0, tenant.maxCards - tenant.activeCards);
-  const quotaPercent = Math.min(
-    100,
-    Math.round((tenant.activeCards / (tenant.maxCards || 1)) * 100)
-  );
+  // tenant.maxCards is the enforced limit; plan-config copy can drift, so
+  // every number on this page derives from it via cardQuota().
+  const quota = cardQuota(tenant.activeCards, tenant.maxCards);
+  const remainingSlots = quota.remainingSlots;
+  const billingCycle = subscription?.billingCycle || activeConfig.billingCycle;
+  const displayPrice =
+    subscription && subscription.pricePaid > 0 ? subscription.pricePaid : activeConfig.price;
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -106,6 +109,14 @@ export default function SubscriptionClient({
         title="Subscription"
         description="Your plan, card allowance and what's included."
       />
+
+      <p className="text-xs text-ink-muted">
+        To upgrade, downgrade or update billing, email{" "}
+        <a href="mailto:support@creaitechnology.com" className="font-semibold text-teal-700 underline">
+          support@creaitechnology.com
+        </a>{" "}
+        — self-service billing is not available in the dashboard yet.
+      </p>
 
       {/* Primary Plan Card */}
       <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
@@ -131,6 +142,11 @@ export default function SubscriptionClient({
                 {activeConfig.description ||
                   "Google reviews, tap cards and your mini website in one place."}
               </p>
+              {activeConfig.maxCards !== tenant.maxCards && (
+                <p className="text-xs text-ink-muted">
+                  Your enforced card allowance is {tenant.maxCards} cards, shown below.
+                </p>
+              )}
             </div>
 
             {/* Price Badge */}
@@ -139,21 +155,21 @@ export default function SubscriptionClient({
                 Price
               </span>
               <div className="text-2xl font-semibold text-ink mt-0.5">
-                {activeConfig.price === 0 ? (
+                {displayPrice === 0 ? (
                   "Custom"
                 ) : (
                   <>
-                    ₹{activeConfig.price}
+                    ₹{displayPrice}
                     <span className="text-xs font-normal text-ink-muted ml-1">
-                      {activeConfig.billingCycle === "LIFETIME"
+                      {billingCycle === "LIFETIME"
                         ? "(one-time)"
-                        : `/${activeConfig.billingCycle.toLowerCase()}`}
+                        : `/${billingCycle.toLowerCase()}`}
                     </span>
                   </>
                 )}
               </div>
               <span className="text-xs text-ink-muted mt-1 block">
-                {subscription?.billingCycle === "LIFETIME"
+                {billingCycle === "LIFETIME"
                   ? "Lifetime license"
                   : subscription?.currentPeriodEnd
                   ? `Renews ${formatDate(subscription.currentPeriodEnd)}`
@@ -179,19 +195,27 @@ export default function SubscriptionClient({
               <strong className="text-sm font-semibold text-ink">
                 {tenant.activeCards} / {tenant.maxCards} Cards
               </strong>{" "}
-              <span className="text-xs text-teal-700 font-semibold">({quotaPercent}%)</span>
+              <span className={`text-xs font-semibold ${quota.isOverLimit ? "text-rose-600" : "text-teal-700"}`}>
+                ({quota.usagePercent}%{quota.isOverLimit ? " — over limit" : ""})
+              </span>
             </div>
           </div>
 
           <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden mb-2">
             <div
-              className="bg-teal-600 h-full rounded-full transition-all duration-500"
-              style={{ width: `${quotaPercent}%` }}
+              className={`${quota.isOverLimit ? "bg-rose-500" : "bg-teal-600"} h-full rounded-full transition-all duration-500`}
+              style={{ width: `${quota.barPercent}%` }}
             />
           </div>
 
           <div className="flex items-center justify-between text-xs text-ink-muted">
-            <span>{remainingSlots} activation slots available</span>
+            <span>
+              {quota.isOverLimit
+                ? `Over limit by ${quota.activeCards - quota.maxCards} card(s) — deactivate a card or upgrade to activate more.`
+                : remainingSlots === 0
+                ? "No activation slots left — upgrade to activate more cards."
+                : `${remainingSlots} activation slots available`}
+            </span>
             <Link
               href="/dashboard/cards"
               className="text-teal-700 hover:text-teal-800 font-semibold inline-flex items-center gap-1"
@@ -218,7 +242,7 @@ export default function SubscriptionClient({
                   Card allowance
                 </strong>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  Up to <strong>{activeConfig.maxCards > 1000 ? "Unlimited" : activeConfig.maxCards}</strong> pre-printed NFC review cards, stands, and table pucks.
+                  Up to <strong>{tenant.maxCards > 1000 ? "Unlimited" : tenant.maxCards}</strong> pre-printed NFC review cards, stands, and table pucks.
                 </p>
               </div>
             </div>

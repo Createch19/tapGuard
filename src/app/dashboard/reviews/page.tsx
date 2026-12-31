@@ -1,6 +1,9 @@
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import ReviewInboxClient from "./ReviewInboxClient";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Reviews — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

@@ -279,7 +279,11 @@ export default function PricingSection({ planConfigs }: PricingSectionProps) {
               {/* Action Button */}
               <div className="pt-4 border-t border-slate-100">
                 <Link
-                  href="/claim"
+                  href={
+                    isEnterprise
+                      ? "mailto:support@creaitechnology.com?subject=TapGenie%20Enterprise%20enquiry"
+                      : `/claim?plan=${encodeURIComponent(config.displayName)}&billing=${isLite || config.billingCycle === "LIFETIME" ? "lifetime" : billingCycle.toLowerCase()}`
+                  }
                   className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center ${
                     isGrowth
                       ? "bg-teal-600 hover:bg-teal-700 text-white shadow-sm"

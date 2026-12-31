@@ -2,6 +2,9 @@ import { headers } from "next/headers";
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import QrStudioClient from "./QrStudioClient";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "QR Studio — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

@@ -3,6 +3,9 @@ import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import CardsClient from "./CardsClient";
 import { BusinessProfileData } from "@/lib/business-profile";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Cards & NFC — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

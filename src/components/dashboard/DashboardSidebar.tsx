@@ -1,5 +1,6 @@
 "use client";
 
+import { cardQuota } from "@/lib/plan-limits";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -102,7 +103,7 @@ export default function DashboardSidebar({
     },
   ];
 
-  const quotaPercent = Math.min(100, Math.round((tenant.activeCards / (tenant.maxCards || 1)) * 100));
+  const quota = cardQuota(tenant.activeCards, tenant.maxCards);
 
   return (
     <AppSidebar
@@ -127,10 +128,11 @@ export default function DashboardSidebar({
             <span>Cards used</span>
             <span className="font-medium text-ink">
               {tenant.activeCards} of {tenant.maxCards}
+              {quota.isOverLimit ? ` (${quota.usagePercent}% — over limit)` : ""}
             </span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${quotaPercent}%` }} />
+            <div className={`h-full rounded-full transition-all ${quota.isOverLimit ? "bg-rose-500" : "bg-primary"}`} style={{ width: `${quota.barPercent}%` }} />
           </div>
         </div>
       }

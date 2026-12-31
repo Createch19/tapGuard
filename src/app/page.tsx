@@ -109,7 +109,7 @@ export default async function HomePage() {
         {/* Dual Live Demo Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-14">
           <Link
-            href="/tap/tap-805-ghost"
+            href="/demo?mode=review"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm rounded-2xl shadow-md shadow-teal-600/20 transition-all hover:scale-[1.02]"
           >
             <span>Try Live NFC Review Demo</span>
@@ -117,7 +117,7 @@ export default async function HomePage() {
           </Link>
 
           <Link
-            href="/tap/artisan-counter"
+            href="/demo?mode=microsite"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm rounded-2xl border border-slate-200 shadow-2xs transition-all hover:scale-[1.02]"
           >
             <Smartphone className="w-4 h-4 text-teal-600" />
@@ -128,7 +128,7 @@ export default async function HomePage() {
 
         {/* Hero Interactive Tri-Pillar Preview Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto text-left">
-          {/* Pillar 1 Preview: AI Drafts (Coming Soon) */}
+          {/* Pillar 1 Preview: AI Drafts (live in dashboard) */}
           <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-lg relative flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -136,7 +136,7 @@ export default async function HomePage() {
                   <Bot className="w-4 h-4" />
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                  Coming Soon
+                  Live in dashboard
                 </span>
               </div>
               <h3 className="text-xs font-bold text-slate-900 mb-1">
