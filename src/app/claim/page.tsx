@@ -1,15 +1,17 @@
+import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import ClaimClient from "./ClaimClient";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Activate your card — TapGenie" };
 
 export default async function ClaimPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; plan?: string; billing?: string }>;
 }) {
-  const { code } = await searchParams;
+  const { code, plan, billing } = await searchParams;
   const user = await getCurrentUser();
 
   let tenant = null;
@@ -36,7 +38,12 @@ export default async function ClaimPage({
       maxCards: t.maxCards,
       activeCardCount: t.cards.length,
     }));
-  } else if (user?.tenantId) {
+  }
+
+  // Always resolve the signed-in user's own business too, so Claim can
+  // default to it (including for super admins who also own a business)
+  // instead of defaulting to an arbitrary tenant.
+  if (user?.tenantId) {
     tenant = await prisma.tenant.findUnique({
       where: { id: user.tenantId },
       include: {
@@ -53,6 +60,8 @@ export default async function ClaimPage({
       initialCode={code || ""}
       user={user}
       adminTenants={adminTenants}
+      selectedPlan={plan || ""}
+      selectedBilling={billing || ""}
       tenant={
         tenant
           ? {

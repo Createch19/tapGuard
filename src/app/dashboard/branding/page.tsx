@@ -2,6 +2,9 @@ import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import BrandingClient from "./BrandingClient";
 import { BusinessProfileData } from "@/lib/business-profile";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Tap Page Design — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

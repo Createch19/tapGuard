@@ -1,5 +1,6 @@
 "use client";
 
+import { cardQuota } from "@/lib/plan-limits";
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button, PageHeader } from "@/components/ui";
@@ -552,12 +553,21 @@ export default function CardsClient({
                 QR Studio
               </Link>
             </Button>
-            <Button asChild>
-              <Link href="/claim">
-                <Plus />
-                Claim card
-              </Link>
-            </Button>
+            {cardQuota(activeCardsCount, maxCards).hasFreeSlot ? (
+              <Button asChild>
+                <Link href="/claim">
+                  <Plus />
+                  Claim card
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild variant="secondary">
+                <Link href="/dashboard/subscription" title="Card quota reached — view your plan">
+                  <Plus />
+                  Card limit reached
+                </Link>
+              </Button>
+            )}
           </>
         }
       />

@@ -300,8 +300,15 @@ export default function SettingsClient({ tenant, initialQuery }: SettingsClientP
     }
   };
 
+  const webhookMissingUrl = reviewAlertWebhook && !webhookUrl.trim();
+  const testAlertTargetMissing = !alertEmail.trim() && !reviewAlertEmail.trim() && !webhookUrl.trim();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (webhookMissingUrl) {
+      alert("Webhook alerts are on, but no Webhook URL is set. Add a URL above or turn webhook dispatch off.");
+      return;
+    }
     setIsSaving(true);
     setSaveSuccess(false);
 
@@ -1012,6 +1019,11 @@ export default function SettingsClient({ tenant, initialQuery }: SettingsClientP
                   className="w-full pl-10 pr-4 py-2.5 bg-surface-muted border border-line rounded-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
                 />
               </div>
+              <p className="text-xs text-ink-subtle mt-1">
+                {alertEmail.trim()
+                  ? "Private-feedback alerts go to this email."
+                  : "Add an email so private-feedback alerts reach you — without it, alerts only appear in the dashboard."}
+              </p>
             </div>
 
             <div>
@@ -1023,8 +1035,14 @@ export default function SettingsClient({ tenant, initialQuery }: SettingsClientP
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 placeholder="https://hooks.slack.com/services/..."
+                aria-invalid={webhookMissingUrl}
                 className="w-full px-4 py-2.5 bg-surface-muted border border-line rounded-card text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-ink"
               />
+              {webhookMissingUrl && (
+                <p className="text-xs text-rose-600 mt-1">
+                  Webhook dispatch is on below, but this URL is empty — add a URL or turn dispatch off.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -1051,16 +1069,22 @@ export default function SettingsClient({ tenant, initialQuery }: SettingsClientP
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={isTestingAlert || (!alertEmail && !reviewAlertEmail && !webhookUrl)}
+                disabled={isTestingAlert || testAlertTargetMissing}
                 onClick={() => handleSendTestAlert(5)}
                 className="px-3.5 py-1.5 bg-surface-muted hover:bg-slate-200 text-ink rounded-control text-xs font-semibold inline-flex items-center gap-1.5 transition-all disabled:opacity-40 cursor-pointer"
-                title="Send a sample test notification to verify delivery"
+                title={testAlertTargetMissing ? "Add an alert email or webhook URL first" : "Send a sample test notification to verify delivery"}
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{isTestingAlert ? "Sending Test..." : "Send Test Alert"}</span>
               </button>
             </div>
           </div>
+
+          {testAlertTargetMissing && (
+            <p className="text-xs text-ink-subtle">
+              Add an alert email or webhook URL above to enable the test alert.
+            </p>
+          )}
 
           {testAlertSuccess && (
             <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-control flex items-center gap-2 animate-in fade-in">

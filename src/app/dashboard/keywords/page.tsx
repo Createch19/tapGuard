@@ -1,10 +1,13 @@
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import KeywordsClient from "./KeywordsClient";
+import type { Metadata } from "next";
 import {
   getKeywordPresetsForBusinessType,
   SupportedLanguage,
 } from "@/lib/sentence-generator";
+
+export const metadata: Metadata = { title: "Keywords — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

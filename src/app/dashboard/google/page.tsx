@@ -2,6 +2,9 @@ import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { getTenantGoogleHubData } from "@/lib/google-business";
 import GoogleCommandCenterClient from "./GoogleCommandCenterClient";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Google Profile — TapGenie" };
 
 export const dynamic = "force-dynamic";
 

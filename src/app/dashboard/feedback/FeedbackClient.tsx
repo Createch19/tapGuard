@@ -44,8 +44,10 @@ export default function FeedbackClient({
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>(initialFeedbacks);
 
   // Filters State
+  // Default to All: defaulting to "Needs attention" showed an empty list
+  // whenever everything was resolved, hiding existing feedback.
   const [statusFilter, setStatusFilter] = useState<"all" | "unresolved" | "resolved">(
-    "unresolved"
+    "all"
   );
   const [ratingFilter, setRatingFilter] = useState<"all" | 1 | 2 | 3>("all");
   const [cardFilter, setCardFilter] = useState<string>("all");
@@ -70,7 +72,7 @@ export default function FeedbackClient({
 
   // Check if any non-default filter is active
   const isAnyFilterActive =
-    statusFilter !== "unresolved" ||
+    statusFilter !== "all" ||
     ratingFilter !== "all" ||
     cardFilter !== "all" ||
     hasPhoneOnly ||

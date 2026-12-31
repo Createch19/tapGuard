@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import { formatDate, formatTime } from "@/lib/format-date";
+import { cardQuota } from "@/lib/plan-limits";
 
 export const dynamic = "force-dynamic";
 import {
@@ -48,6 +49,7 @@ export default async function DashboardOverviewPage() {
   });
 
   const activeCards = tenant.cards.filter((c) => c.status === "ACTIVE").length;
+  const quota = cardQuota(activeCards, tenant.maxCards);
 
   const conversionRate =
     totalTaps > 0 ? Math.round((redirectedTaps / totalTaps) * 100) : 0;
@@ -68,6 +70,8 @@ export default async function DashboardOverviewPage() {
     totalTaps > 0 ? Math.round((androidTaps / totalTaps) * 100) : 0;
   const desktopPercent =
     totalTaps > 0 ? Math.round((desktopTaps / totalTaps) * 100) : 0;
+  const unknownTaps = Math.max(0, totalTaps - iosTaps - androidTaps - desktopTaps);
+  const unknownPercent = totalTaps > 0 ? Math.round((unknownTaps / totalTaps) * 100) : 0;
 
   // Unresolved private feedback count
   const unresolvedFeedback = await prisma.privateFeedback.findMany({
@@ -113,6 +117,9 @@ export default async function DashboardOverviewPage() {
     { label: "Android", icon: Smartphone, count: androidTaps, percent: androidPercent, bar: "bg-primary" },
     { label: "iPhone", icon: Smartphone, count: iosTaps, percent: iosPercent, bar: "bg-primary/70" },
     { label: "Desktop / tablet", icon: Laptop, count: desktopTaps, percent: desktopPercent, bar: "bg-ink-subtle" },
+    ...(unknownTaps > 0
+      ? [{ label: "Unknown", icon: Smartphone, count: unknownTaps, percent: unknownPercent, bar: "bg-slate-300" }]
+      : []),
   ];
 
   return (
@@ -123,12 +130,21 @@ export default async function DashboardOverviewPage() {
         description="How your Google profile and tap cards are doing."
         actions={
           <>
-            <Button asChild variant="secondary">
-              <Link href="/claim">
-                <CreditCard />
-                Claim card
-              </Link>
-            </Button>
+            {quota.hasFreeSlot ? (
+              <Button asChild variant="secondary">
+                <Link href="/claim">
+                  <CreditCard />
+                  Claim card
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild variant="secondary">
+                <Link href="/dashboard/subscription" title="Card quota reached — view your plan">
+                  <CreditCard />
+                  Card limit reached
+                </Link>
+              </Button>
+            )}
             <Button asChild>
               <Link href="/dashboard/cards">View cards</Link>
             </Button>
@@ -269,7 +285,11 @@ export default async function DashboardOverviewPage() {
               <span className="ml-1 text-sm font-normal text-ink-subtle">/ {tenant.maxCards}</span>
             </>
           }
-          hint={`${Math.max(0, tenant.maxCards - activeCards)} slots free`}
+          hint={
+            quota.isOverLimit
+              ? `${quota.usagePercent}% used — over limit`
+              : `${quota.remainingSlots} slots free`
+          }
           icon={<CreditCard />}
         />
       </div>

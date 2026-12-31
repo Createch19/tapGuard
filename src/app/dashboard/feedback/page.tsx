@@ -1,6 +1,9 @@
 import { requireTenantUser } from "@/lib/auth-utils";
 import { prisma } from "@/lib/prisma";
 import FeedbackClient from "./FeedbackClient";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Private Feedback — TapGenie" };
 
 export const dynamic = "force-dynamic";
 
