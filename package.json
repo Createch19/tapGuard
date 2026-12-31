@@ -9,7 +9,7 @@
     "db:deploy": "tsx prisma/migrate-plans.ts",
     "db:migrate": "tsx prisma/migrate-plans.ts",
     "migrate": "tsx prisma/migrate-plans.ts",
-    "start": "tsx prisma/migrate-plans.ts && next start",
+    "start": "tsx prisma/migrate-plans.ts && (tsx prisma/fix-plan-limits.ts || true) && next start",
     "lint": "eslint",
     "db:fix-plan-limits": "tsx prisma/fix-plan-limits.ts",
     "seed": "tsx prisma/seed.ts",

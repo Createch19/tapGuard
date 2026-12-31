@@ -76,7 +76,7 @@ export default function CompetitorRadarShowcase() {
             <Swords className="w-3.5 h-3.5 text-teal-400" />
             <span>Local Market Benchmarks</span>
             <span className="ml-1 px-1.5 py-0.2 text-[10px] bg-amber-400/20 text-amber-300 rounded font-bold uppercase tracking-wider">
-              Coming Soon
+              Live in dashboard
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">

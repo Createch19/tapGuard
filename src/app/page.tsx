@@ -152,7 +152,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Pillar 2 Preview: Local Benchmarks (Coming Soon) */}
+          {/* Pillar 2 Preview: Local Benchmarks (live in dashboard) */}
           <div className="bg-slate-900 text-white rounded-3xl p-5 border border-slate-800 shadow-lg relative flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -160,7 +160,7 @@ export default async function HomePage() {
                   <Swords className="w-4 h-4" />
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                  Coming Soon
+                  Live in dashboard
                 </span>
               </div>
               <h3 className="text-xs font-bold text-white mb-1">
@@ -443,7 +443,7 @@ export default async function HomePage() {
               Google, Google Maps and Google Business Profile are trademarks of Google LLC. TapGenie is an independent product and is not affiliated with or endorsed by Google.
             </p>
             <p className="mt-1">
-              &copy; {new Date().getFullYear()} CreAiTechnology. All rights reserved.
+              &copy; {Math.max(2026, new Date().getFullYear())} CreAiTechnology. All rights reserved.
             </p>
           </div>
         </div>

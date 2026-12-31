@@ -81,7 +81,7 @@ export default function AiReplyShowcase() {
           <Bot className="w-3.5 h-3.5 text-teal-600" />
           <span>AI Review Reply Assistant</span>
           <span className="ml-1 px-1.5 py-0.2 text-[10px] bg-amber-100 text-amber-800 rounded font-bold uppercase tracking-wider">
-            Coming Soon
+            Live in dashboard
           </span>
         </div>
         <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
